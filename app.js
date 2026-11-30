@@ -1,5 +1,5 @@
 (() => {
-  const V = '?v=7';
+  const V = '?v=8';
   const params = new URLSearchParams(location.search);
   if (params.get('wl') === '1' || params.get('wl') === 'true') {
     document.body.classList.add('is-wl');
@@ -44,7 +44,13 @@
       milk: `./assets/img/scenes/house_milk.webp${V}`,
       sage: `./assets/img/scenes/house_sage.webp${V}`,
       graphite: `./assets/img/scenes/house_graphite.webp${V}`,
-      open_drawers: `./assets/img/scenes/house_open_drawers.webp${V}`,
+      open: {
+        beech: `./assets/img/scenes/house_beech_open.webp${V}`,
+        oak: `./assets/img/scenes/house_oak_open.webp${V}`,
+        milk: `./assets/img/scenes/house_milk_open.webp${V}`,
+        sage: `./assets/img/scenes/house_sage_open.webp${V}`,
+        graphite: `./assets/img/scenes/house_graphite_open.webp${V}`,
+      },
       no_drawers: `./assets/img/scenes/house_no_drawers.webp${V}`,
       no_rail: `./assets/img/scenes/house_no_rail.webp${V}`,
     },
@@ -61,6 +67,23 @@
       milk: `./assets/img/scenes/bunk_milk.webp${V}`,
       sage: `./assets/img/scenes/bunk_sage.webp${V}`,
       graphite: `./assets/img/scenes/bunk_graphite.webp${V}`,
+    },
+  };
+
+  const VIDEOS = {
+    open: {
+      beech: `./assets/img/scenes/drawers_open_beech.mp4${V}`,
+      oak: `./assets/img/scenes/drawers_open_oak.mp4${V}`,
+      milk: `./assets/img/scenes/drawers_open_milk.mp4${V}`,
+      sage: `./assets/img/scenes/drawers_open_sage.mp4${V}`,
+      graphite: `./assets/img/scenes/drawers_open_graphite.mp4${V}`,
+    },
+    close: {
+      beech: `./assets/img/scenes/drawers_close_beech.mp4${V}`,
+      oak: `./assets/img/scenes/drawers_close_oak.mp4${V}`,
+      milk: `./assets/img/scenes/drawers_close_milk.mp4${V}`,
+      sage: `./assets/img/scenes/drawers_close_sage.mp4${V}`,
+      graphite: `./assets/img/scenes/drawers_close_graphite.mp4${V}`,
     },
   };
 
@@ -92,7 +115,6 @@
     assembly: { label: 'Сборка и подъём', price: 3500, id: 'optAssembly' },
   };
 
-  // Yandex Maps uses lon,lat order in ll= and pt=
   const CITIES = {
     moscow: { label: 'Москва (в пределах МКАД)', price: 0, lon: 37.6173, lat: 55.7558, zoom: 10, note: 'Своя курьерская доставка по Москве внутри МКАД: бесплатно.' },
     mo: { label: 'Московская область (до 50 км)', price: 1900, lon: 37.95, lat: 55.89, zoom: 9, note: 'Доставка фирменным транспортом по МО за 1 день.' },
@@ -107,7 +129,7 @@
     model: 'house',
     size: '180x90',
     finish: 'beech',
-    photoState: 'default',
+    photoState: 'default', // 'default' | 'open_drawers' | 'no_drawers' | 'no_rail'
     opts: { drawers: true, rail: true, mattress: false, custom_size: false, garland: false, assembly: false },
     cityKey: 'moscow',
     deliveryPrice: 0,
@@ -135,17 +157,29 @@
     vidEl.pause();
     vidEl.classList.remove('is-playing');
   }
-  function playDrawersVideo() {
+
+  function playDrawerVideo(direction) {
     if (!vidEl) return;
+    const src = VIDEOS[direction]?.[state.finish] || VIDEOS[direction]?.beech;
+    if (!src) return;
+    if (vidEl.getAttribute('src') !== src) {
+      vidEl.setAttribute('src', src);
+      vidEl.load();
+    }
     vidEl.currentTime = 0;
     vidEl.classList.add('is-playing');
     vidEl.play().catch(() => vidEl.classList.remove('is-playing'));
   }
+
   vidEl?.addEventListener('ended', () => vidEl.classList.remove('is-playing'));
 
   function resolvePhoto() {
-    if (state.model === 'house' && state.photoState !== 'default' && PHOTOS.house[state.photoState]) {
-      return PHOTOS.house[state.photoState];
+    if (state.model === 'house') {
+      if (state.photoState === 'open_drawers') {
+        return PHOTOS.house.open[state.finish] || PHOTOS.house.open.beech;
+      }
+      if (state.photoState === 'no_drawers') return PHOTOS.house.no_drawers;
+      if (state.photoState === 'no_rail') return PHOTOS.house.no_rail;
     }
     return PHOTOS[state.model]?.[state.finish] || PHOTOS.house.beech;
   }
@@ -176,13 +210,14 @@
     return { key: 'nsk', label: `г. ${raw.trim()} (ТК по РФ)`, price: 5500, note: CITIES.nsk.note };
   }
 
-  function syncUI(triggerVideo = false) {
+  // videoAction: null | 'open' | 'close'
+  function syncUI(videoAction = null) {
     const m = MODELS[state.model];
     const s = SIZES[state.size];
     const f = FINISHES[state.finish];
 
-    if (triggerVideo && state.model === 'house' && state.photoState === 'open_drawers') {
-      playDrawersVideo();
+    if (videoAction && state.model === 'house') {
+      playDrawerVideo(videoAction);
     } else {
       stopVideo();
     }
@@ -195,13 +230,14 @@
     }
 
     const isHouse = state.model === 'house';
+    const isOpen = isHouse && state.photoState === 'open_drawers';
     const hotspot = document.getElementById('drawerHotspot');
     const hotspotTip = document.getElementById('drawerHotspotTip');
     if (hotspot) {
       const canClickDrawers = isHouse && state.photoState !== 'no_drawers';
       hotspot.classList.toggle('is-hidden', !canClickDrawers);
       if (hotspotTip) {
-        hotspotTip.textContent = state.photoState === 'open_drawers'
+        hotspotTip.textContent = isOpen
           ? 'Нажмите, чтобы закрыть ящики'
           : 'Нажмите на ящики, чтобы открыть';
       }
@@ -209,7 +245,7 @@
 
     const stateLabels = {
       default: f.name,
-      open_drawers: 'Ящики открыты',
+      open_drawers: `${f.name} · Ящики открыты`,
       no_drawers: 'Без ящиков',
       no_rail: 'Без бортика',
     };
@@ -221,6 +257,8 @@
       const st = btn.dataset.photoState;
       btn.disabled = !isHouse && st !== 'default';
       btn.classList.toggle('is-active', isHouse ? st === state.photoState : st === 'default');
+      if (st === 'default') btn.textContent = isOpen ? 'Закрыть ящики' : 'Ящики закрыты';
+      if (st === 'open_drawers') btn.textContent = isOpen ? 'Ящики открыты' : 'Открыть ящики';
     });
 
     document.querySelectorAll('#calcModelTabs .tab-choice').forEach((b) => b.classList.toggle('is-active', b.dataset.model === state.model));
@@ -268,18 +306,20 @@
     document.getElementById('btnFooterTg').href = tgUrl;
   }
 
-  // Invisible hotspot directly on drawers!
-  document.getElementById('drawerHotspot')?.addEventListener('click', () => {
+  function toggleDrawers() {
     if (state.model !== 'house') return;
     if (state.photoState === 'open_drawers') {
       state.photoState = 'default';
-      syncUI(false);
+      syncUI('close');
     } else {
       state.opts.drawers = true;
       state.photoState = 'open_drawers';
-      syncUI(true);
+      syncUI('open');
     }
-  });
+  }
+
+  // Invisible hotspot directly on drawers!
+  document.getElementById('drawerHotspot')?.addEventListener('click', toggleDrawers);
 
   // Catalog cards live color swap
   document.querySelectorAll('#catalogGrid .tylko-card').forEach((card) => {
@@ -298,38 +338,38 @@
     card.querySelector('.card-go-calc')?.addEventListener('click', () => {
       state.model = model;
       state.finish = selectedFinish;
-      state.photoState = 'default';
+      if (model !== 'house') state.photoState = 'default';
       syncUI();
       document.getElementById('calc')?.scrollIntoView({ behavior: 'smooth' });
     });
   });
 
-  // Drum arrows & items
+  // Drum arrows & items: KEEP open_drawers fixed when switching colors!
+  function switchFinish(nextFinish) {
+    state.finish = nextFinish;
+    if (state.photoState !== 'open_drawers') {
+      state.photoState = 'default';
+    }
+    syncUI();
+  }
+
   document.getElementById('drumPrev')?.addEventListener('click', () => {
     const i = FINISH_ORDER.indexOf(state.finish);
-    state.finish = FINISH_ORDER[(i - 1 + FINISH_ORDER.length) % FINISH_ORDER.length];
-    state.photoState = 'default';
-    syncUI();
+    switchFinish(FINISH_ORDER[(i - 1 + FINISH_ORDER.length) % FINISH_ORDER.length]);
   });
   document.getElementById('drumNext')?.addEventListener('click', () => {
     const i = FINISH_ORDER.indexOf(state.finish);
-    state.finish = FINISH_ORDER[(i + 1) % FINISH_ORDER.length];
-    state.photoState = 'default';
-    syncUI();
+    switchFinish(FINISH_ORDER[(i + 1) % FINISH_ORDER.length]);
   });
   document.querySelectorAll('#calcFinishGrid .drum-item').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      state.finish = btn.dataset.finish;
-      state.photoState = 'default';
-      syncUI();
-    });
+    btn.addEventListener('click', () => switchFinish(btn.dataset.finish));
   });
 
   // Model, size, state pills
   document.querySelectorAll('#calcModelTabs .tab-choice').forEach((btn) => {
     btn.addEventListener('click', () => {
       state.model = btn.dataset.model;
-      state.photoState = 'default';
+      if (state.model !== 'house') state.photoState = 'default';
       syncUI();
     });
   });
@@ -342,11 +382,28 @@
   document.querySelectorAll('#stateViewBar .state-pill').forEach((btn) => {
     btn.addEventListener('click', () => {
       if (btn.disabled) return;
-      state.photoState = btn.dataset.photoState;
-      if (state.photoState === 'no_drawers') state.opts.drawers = false;
-      if (state.photoState === 'open_drawers') state.opts.drawers = true;
-      if (state.photoState === 'no_rail') state.opts.rail = false;
-      syncUI(state.photoState === 'open_drawers');
+      const target = btn.dataset.photoState;
+      const wasOpen = state.photoState === 'open_drawers';
+      if (target === 'open_drawers') {
+        if (wasOpen) {
+          state.photoState = 'default';
+          syncUI('close');
+        } else {
+          state.opts.drawers = true;
+          state.photoState = 'open_drawers';
+          syncUI('open');
+        }
+        return;
+      }
+      if (target === 'default') {
+        state.photoState = 'default';
+        syncUI(wasOpen ? 'close' : null);
+        return;
+      }
+      state.photoState = target;
+      if (target === 'no_drawers') state.opts.drawers = false;
+      if (target === 'no_rail') state.opts.rail = false;
+      syncUI();
     });
   });
 
@@ -356,7 +413,7 @@
       if (state.model === 'house') {
         if (k === 'drawers' && !e.target.checked) state.photoState = 'no_drawers';
         else if (k === 'rail' && !e.target.checked) state.photoState = 'no_rail';
-        else state.photoState = 'default';
+        else if (state.photoState !== 'open_drawers') state.photoState = 'default';
       }
       syncUI();
     });
