@@ -1,5 +1,5 @@
 (() => {
-  const V = '?v=6';
+  const V = '?v=7';
   const params = new URLSearchParams(location.search);
   if (params.get('wl') === '1' || params.get('wl') === 'true') {
     document.body.classList.add('is-wl');
@@ -92,14 +92,15 @@
     assembly: { label: 'Сборка и подъём', price: 3500, id: 'optAssembly' },
   };
 
+  // Yandex Maps uses lon,lat order in ll= and pt=
   const CITIES = {
-    moscow: { label: 'Москва (в пределах МКАД)', price: 0, coords: [55.7558, 37.6173], zoom: 10, note: 'Своя курьерская доставка по Москве внутри МКАД (зелёная зона на карте): бесплатно.' },
-    mo: { label: 'Московская область (до 50 км)', price: 1900, coords: [55.89, 37.95], zoom: 9, note: 'Доставка фирменным транспортом по МО за 1 день.' },
-    spb: { label: 'Санкт-Петербург', price: 3200, coords: [59.9311, 30.3609], zoom: 9, note: 'ТК ПЭК / Деловые Линии в жёсткой обрешётке (2–3 дня).' },
-    kazan: { label: 'Казань / Н. Новгород', price: 3400, coords: [55.7961, 49.1064], zoom: 7, note: 'ТК в обрешётке со страховкой (3–4 дня).' },
-    south: { label: 'Краснодар / Ростов-на-Дону', price: 4200, coords: [45.0355, 38.9753], zoom: 7, note: 'ТК в обрешётке со страховкой (4–5 дней).' },
-    ekb: { label: 'Екатеринбург / Урал', price: 4400, coords: [56.8389, 60.6057], zoom: 7, note: 'ТК в обрешётке со страховкой (4–6 дней).' },
-    nsk: { label: 'Новосибирск / РФ', price: 5500, coords: [55.0084, 82.9357], zoom: 6, note: 'ТК в обрешётке со страховкой (6–9 дней).' },
+    moscow: { label: 'Москва (в пределах МКАД)', price: 0, lon: 37.6173, lat: 55.7558, zoom: 10, note: 'Своя курьерская доставка по Москве внутри МКАД: бесплатно.' },
+    mo: { label: 'Московская область (до 50 км)', price: 1900, lon: 37.95, lat: 55.89, zoom: 9, note: 'Доставка фирменным транспортом по МО за 1 день.' },
+    spb: { label: 'Санкт-Петербург', price: 3200, lon: 30.3609, lat: 59.9311, zoom: 10, note: 'ТК ПЭК / Деловые Линии в жёсткой обрешётке (2–3 дня).' },
+    kazan: { label: 'Казань / Н. Новгород', price: 3400, lon: 49.1064, lat: 55.7961, zoom: 9, note: 'ТК в обрешётке со страховкой (3–4 дня).' },
+    south: { label: 'Краснодар / Ростов-на-Дону', price: 4200, lon: 38.9753, lat: 45.0355, zoom: 9, note: 'ТК в обрешётке со страховкой (4–5 дней).' },
+    ekb: { label: 'Екатеринбург / Урал', price: 4400, lon: 60.6057, lat: 56.8389, zoom: 9, note: 'ТК в обрешётке со страховкой (4–6 дней).' },
+    nsk: { label: 'Новосибирск / РФ', price: 5500, lon: 82.9357, lat: 55.0084, zoom: 9, note: 'ТК в обрешётке со страховкой (6–9 дней).' },
   };
 
   const state = {
@@ -112,10 +113,22 @@
     deliveryPrice: 0,
     deliveryLabel: CITIES.moscow.label,
     note: '',
+    lastDraftText: '',
   };
 
   const fmt = (n) => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
   const vidEl = document.getElementById('drawersVideo');
+  const mapFrame = document.getElementById('yandexMapFrame');
+  let lastMapKey = 'moscow';
+
+  function updateYandexMap(cityKey) {
+    const c = CITIES[cityKey];
+    if (!c || !mapFrame || cityKey === lastMapKey) return;
+    lastMapKey = cityKey;
+    const lon = c.lon.toFixed(6);
+    const lat = c.lat.toFixed(6);
+    mapFrame.src = `https://yandex.ru/map-widget/v1/?ll=${lon}%2C${lat}&z=${c.zoom}&pt=${lon}%2C${lat},pm2rdm`;
+  }
 
   function stopVideo() {
     if (!vidEl) return;
@@ -137,43 +150,7 @@
     return PHOTOS[state.model]?.[state.finish] || PHOTOS.house.beech;
   }
 
-  // Real Leaflet Map initialization
-  let map = null;
-  const markers = {};
-  function initRealMap() {
-    const el = document.getElementById('leafletMap');
-    if (!el || typeof window.L === 'undefined') return;
-    map = L.map(el, { scrollWheelZoom: false }).setView([55.7558, 37.6173], 10);
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-      attribution: '&copy; OpenStreetMap &copy; CARTO',
-      maxZoom: 18,
-    }).addTo(map);
-
-    // Free delivery zone inside MKAD (approx 16 km radius around Moscow center)
-    L.circle([55.7558, 37.6173], {
-      radius: 16500,
-      color: '#10b981',
-      fillColor: '#10b981',
-      fillOpacity: 0.14,
-      weight: 2,
-    }).addTo(map).bindTooltip('Бесплатная доставка внутри МКАД (0 ₽)');
-
-    // Clickable markers for all cities
-    Object.entries(CITIES).forEach(([key, c]) => {
-      const m = L.circleMarker(c.coords, {
-        radius: 8,
-        color: '#ffffff',
-        weight: 2,
-        fillColor: key === 'moscow' ? '#10b981' : '#e85d2a',
-        fillOpacity: 0.95,
-      }).addTo(map);
-      m.bindTooltip(`${c.label}: ${c.price ? fmt(c.price) + ' ₽' : 'Бесплатно'}`);
-      m.on('click', () => selectCity(key, true));
-      markers[key] = m;
-    });
-  }
-
-  function selectCity(key, fly = true) {
+  function selectCity(key) {
     const c = CITIES[key];
     if (!c) return;
     state.cityKey = key;
@@ -183,9 +160,7 @@
     if (inp) inp.value = c.label;
     const hint = document.getElementById('deliveryHint');
     if (hint) hint.textContent = c.note;
-    if (map && fly) {
-      map.flyTo(c.coords, c.zoom, { duration: 0.8 });
-    }
+    updateYandexMap(key);
     syncUI();
   }
 
@@ -219,17 +194,29 @@
       img.alt = `${m.name} · ${f.name}`;
     }
 
+    const isHouse = state.model === 'house';
+    const hotspot = document.getElementById('drawerHotspot');
+    const hotspotTip = document.getElementById('drawerHotspotTip');
+    if (hotspot) {
+      const canClickDrawers = isHouse && state.photoState !== 'no_drawers';
+      hotspot.classList.toggle('is-hidden', !canClickDrawers);
+      if (hotspotTip) {
+        hotspotTip.textContent = state.photoState === 'open_drawers'
+          ? 'Нажмите, чтобы закрыть ящики'
+          : 'Нажмите на ящики, чтобы открыть';
+      }
+    }
+
     const stateLabels = {
       default: f.name,
       open_drawers: 'Ящики открыты',
       no_drawers: 'Без ящиков',
       no_rail: 'Без бортика',
     };
-    document.getElementById('liveModelBadge').textContent = `${m.name} · ${state.model === 'house' ? stateLabels[state.photoState] : f.name}`;
+    document.getElementById('liveModelBadge').textContent = `${m.name} · ${isHouse ? stateLabels[state.photoState] : f.name}`;
     document.getElementById('liveSizeBadge').textContent = `${s.label} × ${m.height} см`;
     document.getElementById('calcFinishNote').textContent = `${f.name} · ${f.extra ? '+' + fmt(f.extra) + ' ₽' : 'включено'}`;
 
-    const isHouse = state.model === 'house';
     document.querySelectorAll('#stateViewBar .state-pill').forEach((btn) => {
       const st = btn.dataset.photoState;
       btn.disabled = !isHouse && st !== 'default';
@@ -274,13 +261,25 @@
       `Ориентир итого: от ${fmt(total)} ₽`,
     ];
     if (state.note.trim()) draftLines.push(`Пожелания: ${state.note.trim()}`);
-    const draftText = draftLines.join('\n');
+    state.lastDraftText = draftLines.join('\n');
 
-    document.getElementById('requestDraft').value = draftText;
-    const tgUrl = `https://t.me/site7770?text=${encodeURIComponent(draftText)}`;
+    const tgUrl = `https://t.me/site7770?text=${encodeURIComponent(state.lastDraftText)}`;
     document.getElementById('btnSendTelegram').href = tgUrl;
     document.getElementById('btnFooterTg').href = tgUrl;
   }
+
+  // Invisible hotspot directly on drawers!
+  document.getElementById('drawerHotspot')?.addEventListener('click', () => {
+    if (state.model !== 'house') return;
+    if (state.photoState === 'open_drawers') {
+      state.photoState = 'default';
+      syncUI(false);
+    } else {
+      state.opts.drawers = true;
+      state.photoState = 'open_drawers';
+      syncUI(true);
+    }
+  });
 
   // Catalog cards live color swap
   document.querySelectorAll('#catalogGrid .tylko-card').forEach((card) => {
@@ -365,7 +364,7 @@
 
   // Delivery chips & input
   document.querySelectorAll('#deliveryChips .city-chip').forEach((chip) => {
-    chip.addEventListener('click', () => selectCity(chip.dataset.city, true));
+    chip.addEventListener('click', () => selectCity(chip.dataset.city));
   });
   document.getElementById('cityInput')?.addEventListener('input', (e) => {
     const est = estimateCityByText(e.target.value);
@@ -373,7 +372,7 @@
     state.deliveryLabel = est.label;
     state.deliveryPrice = est.price;
     document.getElementById('deliveryHint').textContent = est.note;
-    if (map && CITIES[est.key]) map.flyTo(CITIES[est.key].coords, CITIES[est.key].zoom, { duration: 0.7 });
+    updateYandexMap(est.key);
     syncUI();
   });
 
@@ -389,10 +388,10 @@
     syncUI();
   });
   document.getElementById('btnCopyDraft')?.addEventListener('click', () => {
-    copyText(document.getElementById('requestDraft')?.value || '', 'Текст заявки скопирован');
+    copyText(state.lastDraftText, 'Смета скопирована в буфер');
   });
   document.getElementById('btnSendTelegram')?.addEventListener('click', () => {
-    copyText(document.getElementById('requestDraft')?.value || '', 'Заявка скопирована · Открываем @site7770');
+    copyText(state.lastDraftText, 'Расчёт скопирован · Открываем @site7770');
   });
 
   // Before/After
@@ -428,6 +427,5 @@
     });
   });
 
-  initRealMap();
   syncUI();
 })();

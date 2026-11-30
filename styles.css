@@ -1,4 +1,4 @@
-/* === V6: WIDESCREEN BALANCED 2-COLUMN STUDIO (PHOTO+MAP LEFT, CALC+SUM RIGHT) + REAL LEAFLET MAP === */
+/* === V7: PIXEL-LOCKED SCENES + INVISIBLE DRAWER HOTSPOT + YANDEX MAPS + CLEAN BRENDAUTO SUMMARY === */
 :root {
   --white: #ffffff;
   --warm: #f5f2ed;
@@ -43,7 +43,6 @@ a { color: inherit; text-decoration: none; }
 body.is-wl [data-wl-hide] { display: none !important; }
 body.is-wl .wl-only { display: inline; }
 
-/* Stretches cleanly across widescreen 1920/2560 monitors without huge empty margins */
 .wide-wrap { width: min(1880px, calc(100% - 48px)); margin-inline: auto; }
 
 .scroll-bar {
@@ -135,7 +134,7 @@ body.is-wl .wl-only { display: inline; }
 .tylko-price { font-size: 15px; font-weight: 700; color: var(--accent); }
 .tylko-desc { margin: 0 0 4px; font-size: 14px; color: var(--ink-2); flex: 1; }
 
-/* === BALANCED STUDIO GRID (Equal column heights, ZERO empty holes!) === */
+/* === BALANCED STUDIO GRID === */
 .studio-3col {
   display: grid;
   grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.82fr);
@@ -161,6 +160,43 @@ body.is-wl .wl-only { display: inline; }
 .live-bed-img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .live-bed-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; pointer-events: none; transition: opacity 0.2s ease; z-index: 1; }
 .live-bed-video.is-playing { opacity: 1; }
+
+/* INVISIBLE CLICKABLE HOTSPOT OVER THE DRAWERS */
+.drawer-hotspot {
+  position: absolute;
+  left: 19%;
+  width: 58%;
+  bottom: 5%;
+  height: 24%;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.drawer-hotspot.is-hidden { display: none; }
+.drawer-hotspot-tip {
+  padding: 6px 14px;
+  border-radius: var(--r-pill);
+  background: rgba(20, 21, 24, 0.84);
+  color: #ffffff;
+  font-size: 12.5px;
+  font-weight: 600;
+  backdrop-filter: blur(8px);
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.18s ease, transform 0.18s ease;
+  pointer-events: none;
+}
+.drawer-hotspot:hover .drawer-hotspot-tip,
+.drawer-hotspot:focus-visible .drawer-hotspot-tip {
+  opacity: 1;
+  transform: translateY(0);
+}
+
 .studio-top-badges { position: absolute; top: 14px; left: 14px; right: 14px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; pointer-events: none; z-index: 2; }
 .studio-badge-dark { padding: 7px 13px; border-radius: var(--r-pill); background: rgba(20,21,24,0.82); color: #fff; font-size: 13px; font-weight: 600; backdrop-filter: blur(8px); }
 .studio-badge-light { padding: 7px 13px; border-radius: var(--r-pill); background: rgba(255,255,255,0.92); color: var(--ink); font-size: 12.5px; font-weight: 700; }
@@ -187,7 +223,7 @@ body.is-wl .wl-only { display: inline; }
 .drum-item strong { font-size: 12.5px; }
 .drum-item span { font-size: 11px; color: var(--ink-3); }
 
-/* === REAL INTERACTIVE LEAFLET MAP CARD === */
+/* === YANDEX MAPS DELIVERY CARD === */
 .calc-step { background: var(--white); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 20px; }
 .calc-k { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin: 0 0 14px; font-size: 12.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
 .calc-k span { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 50%; background: var(--ink); color: #fff; font-family: var(--font-mono); font-size: 12px; flex-shrink: 0; }
@@ -201,9 +237,12 @@ body.is-wl .wl-only { display: inline; }
 }
 .city-chip:hover { border-color: var(--ink); }
 .city-chip.is-active { background: var(--accent); border-color: var(--accent); color: #fff; }
+.yandex-map-wrap {
+  width: 100%; border-radius: var(--r-md); overflow: hidden;
+  border: 1px solid var(--line); margin-bottom: 12px; background: var(--warm);
+}
 .real-map-box {
-  width: 100%; height: 285px; border-radius: var(--r-md);
-  border: 1px solid var(--line); overflow: hidden; margin-bottom: 12px; z-index: 1;
+  display: block; width: 100%; height: 300px; border: 0;
 }
 .delivery-input-row { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
 .delivery-input-row input { flex: 1; min-width: 0; padding: 10px 12px; border-radius: 10px; border: 1.5px solid var(--line-strong); background: var(--white); font-size: 13.5px; color: var(--ink); }
@@ -234,24 +273,25 @@ body.is-wl .wl-only { display: inline; }
 .opt-info small { font-size: 12px; color: var(--ink-3); line-height: 1.3; }
 .opt-price { grid-column: 2; font-size: 12.5px; color: var(--accent); font-weight: 700; }
 
-/* === SUMMARY CARD === */
-.sum-card { background: var(--dark-bg); color: #ffffff; border-radius: var(--r-lg); padding: 22px; display: flex; flex-direction: column; gap: 12px; }
+/* === CLEAN SUMMARY CARD (No upfront textarea!) === */
+.sum-card { background: var(--dark-bg); color: #ffffff; border-radius: var(--r-lg); padding: 24px; display: flex; flex-direction: column; gap: 14px; }
 .sum-k { margin: 0; font-size: 13px; color: rgba(255,255,255,0.72); font-weight: 600; }
 .sum-val { margin: 0; display: flex; align-items: baseline; gap: 8px; line-height: 1; }
 .sum-val span { font-size: 15px; color: rgba(255,255,255,0.65); }
-.sum-val b { font-size: 36px; font-weight: 700; }
+.sum-val b { font-size: 38px; font-weight: 700; }
 .sum-val i { font-style: normal; font-size: 22px; color: #ffb899; }
 .sum-days { margin: 0; font-size: 13px; color: rgba(255,255,255,0.8); }
-.sum-lines { list-style: none; margin: 2px 0 0; padding: 12px 0 0; border-top: 1px solid rgba(255,255,255,0.14); display: flex; flex-direction: column; gap: 7px; font-size: 13px; }
-.sum-lines li { display: flex; justify-content: space-between; gap: 10px; color: rgba(255,255,255,0.86); }
-.sum-lines li b { font-family: var(--font-mono); font-size: 12.5px; color: #fff; flex-shrink: 0; }
+.sum-lines { list-style: none; margin: 2px 0 0; padding: 12px 0 0; border-top: 1px solid rgba(255,255,255,0.14); display: flex; flex-direction: column; gap: 8px; font-size: 13.5px; }
+.sum-lines li { display: flex; justify-content: space-between; gap: 10px; color: rgba(255,255,255,0.88); }
+.sum-lines li b { font-family: var(--font-mono); font-size: 13px; color: #fff; flex-shrink: 0; }
 .sum-reset { align-self: flex-start; background: none; border: 0; padding: 0; color: #ffb899; font-size: 12.5px; font-weight: 600; text-decoration: underline; cursor: pointer; }
-.sum-input-label { display: flex; flex-direction: column; gap: 5px; font-size: 12.5px; color: rgba(255,255,255,0.85); }
+.sum-input-label { display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; color: rgba(255,255,255,0.85); }
 .sum-input-label span { color: rgba(255,255,255,0.5); }
-.sum-input-label input, .draft-box textarea { width: 100%; border-radius: 10px; border: 1px solid rgba(255,255,255,0.18); background: var(--dark-card); color: #fff; padding: 9px 11px; font-size: 13px; line-height: 1.4; resize: vertical; }
-.draft-box { display: flex; flex-direction: column; gap: 6px; }
-.draft-label { font-size: 12px; color: rgba(255,255,255,0.65); }
-.sum-card .btn-outline { color: #fff; border-color: rgba(255,255,255,0.28); }
+.sum-input-label input { width: 100%; border-radius: 10px; border: 1px solid rgba(255,255,255,0.18); background: var(--dark-card); color: #fff; padding: 10px 12px; font-size: 13.5px; line-height: 1.4; }
+.sum-cta-stack { display: flex; flex-direction: column; gap: 9px; margin-top: 2px; }
+.sum-card .btn-outline { color: #fff; border-color: rgba(255,255,255,0.26); }
+.sum-card .btn-outline:hover { background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.55); }
+.sum-footnote { margin: 0; font-size: 12px; color: rgba(255,255,255,0.56); line-height: 1.4; }
 
 /* === BEFORE / AFTER === */
 .ba-stage { position: relative; width: 100%; aspect-ratio: 16 / 9; max-height: 760px; border-radius: var(--r-lg); overflow: hidden; border: 1px solid var(--line); user-select: none; }
@@ -332,7 +372,7 @@ body.is-wl .wl-only { display: inline; }
   .model-tabs { grid-template-columns: 1fr; }
   .opts-grid { grid-template-columns: 1fr; }
   .steps-2x2 { grid-template-columns: 1fr; }
-  .real-map-box { height: 220px; }
+  .real-map-box { height: 240px; }
   .ba-tag { font-size: 11px; padding: 5px 10px; top: 10px; }
   .ba-tag-left { left: 10px; }
   .ba-tag-right { right: 10px; }
