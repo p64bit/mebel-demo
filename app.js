@@ -1,5 +1,5 @@
 (() => {
-  const V = '?v=8';
+  const V = '?v=9';
   const params = new URLSearchParams(location.search);
   if (params.get('wl') === '1' || params.get('wl') === 'true') {
     document.body.classList.add('is-wl');
@@ -35,6 +35,30 @@
       try { document.execCommand('copy'); showToast(msg || 'Скопировано'); } catch {}
       ta.remove();
     }
+  }
+
+  // === EDITORIAL CUSTOM CURSOR (Desktop mouse only) ===
+  function initCursor() {
+    const cur = document.getElementById('customCursor');
+    if (!cur || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    let mx = -100, my = -100, cx = -100, cy = -100;
+    window.addEventListener('mousemove', (e) => {
+      mx = e.clientX; my = e.clientY;
+      cur.classList.add('is-visible');
+    }, { passive: true });
+    document.addEventListener('mouseleave', () => cur.classList.remove('is-visible'));
+    document.addEventListener('mouseover', (e) => {
+      const hit = e.target.closest('a, button, .masonry-item, .opt-card, summary');
+      cur.classList.toggle('is-hover', !!hit);
+    });
+    const tick = () => {
+      cx += (mx - cx) * 0.18;
+      cy += (my - cy) * 0.18;
+      const w = cur.offsetWidth / 2;
+      cur.style.transform = `translate3d(${cx - w}px, ${cy - w}px, 0)`;
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
   }
 
   const PHOTOS = {
@@ -115,6 +139,9 @@
     assembly: { label: 'Сборка и подъём', price: 3500, id: 'optAssembly' },
   };
 
+  const MOSCOW_LAT = 55.7558;
+  const MOSCOW_LON = 37.6173;
+
   const CITIES = {
     moscow: { label: 'Москва (в пределах МКАД)', price: 0, lon: 37.6173, lat: 55.7558, zoom: 10, note: 'Своя курьерская доставка по Москве внутри МКАД: бесплатно.' },
     mo: { label: 'Московская область (до 50 км)', price: 1900, lon: 37.95, lat: 55.89, zoom: 9, note: 'Доставка фирменным транспортом по МО за 1 день.' },
@@ -125,11 +152,74 @@
     nsk: { label: 'Новосибирск / РФ', price: 5500, lon: 82.9357, lat: 55.0084, zoom: 9, note: 'ТК в обрешётке со страховкой (6–9 дней).' },
   };
 
+  // Instant built-in address presets (supplemented live by Nominatim Russia geocoder)
+  const LOCAL_ADDRESS_PRESETS = [
+    { title: 'Москва, Тверская улица, 12', sub: 'Центральный АО · внутри МКАД', lat: 55.7642, lon: 37.6064, zoom: 15 },
+    { title: 'Москва, Ленинский проспект, 68', sub: 'ЮЗАО · внутри МКАД', lat: 55.6946, lon: 37.5508, zoom: 15 },
+    { title: 'Москва, Проспект Мира, 102', sub: 'СВАО · внутри МКАД', lat: 55.8021, lon: 37.6382, zoom: 15 },
+    { title: 'Химки, Ленинградская улица, 19', sub: 'Московская область · ~5 км от МКАД', lat: 55.8970, lon: 37.4297, zoom: 15 },
+    { title: 'Одинцово, Можайское шоссе, 71', sub: 'Московская область · ~8 км от МКАД', lat: 55.6789, lon: 37.2784, zoom: 15 },
+    { title: 'Мытищи, Олимпийский проспект, 15', sub: 'Московская область · ~6 км от МКАД', lat: 55.9105, lon: 37.7565, zoom: 15 },
+    { title: 'Подольск, проспект Ленина, 97', sub: 'Московская область · ~18 км от МКАД', lat: 55.4312, lon: 37.5458, zoom: 15 },
+    { title: 'Санкт-Петербург, Невский проспект, 54', sub: 'Санкт-Петербург', lat: 59.9343, lon: 30.3351, zoom: 15 },
+    { title: 'Казань, улица Баумана, 44', sub: 'Республика Татарстан', lat: 55.7903, lon: 49.1144, zoom: 15 },
+    { title: 'Нижний Новгород, Большая Покровская, 20', sub: 'Нижегородская область', lat: 56.3215, lon: 44.0005, zoom: 15 },
+    { title: 'Краснодар, Красная улица, 122', sub: 'Краснодарский край', lat: 45.0393, lon: 38.9753, zoom: 15 },
+    { title: 'Екатеринбург, проспект Ленина, 50', sub: 'Свердловская область', lat: 56.8389, lon: 60.6147, zoom: 15 },
+    { title: 'Новосибирск, Красный проспект, 65', sub: 'Новосибирская область', lat: 55.0415, lon: 82.9195, zoom: 15 },
+    { title: 'Сочи, Курортный проспект, 50', sub: 'Краснодарский край', lat: 43.5724, lon: 39.7342, zoom: 15 },
+    { title: 'Самара, Московское шоссе, 18', sub: 'Самарская область', lat: 53.2122, lon: 50.1782, zoom: 15 },
+    { title: 'Тюмень, улица Республики, 90', sub: 'Тюменская область', lat: 57.1522, lon: 65.5412, zoom: 15 },
+  ];
+
+  function haversineKm(lat1, lon1, lat2, lon2) {
+    const toRad = (d) => (d * Math.PI) / 180;
+    const R = 6371;
+    const dLat = toRad(lat2 - lat1);
+    const dLon = toRad(lon2 - lon1);
+    const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+    return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  }
+
+  function calcDeliveryByCoords(lat, lon) {
+    const straightKm = haversineKm(MOSCOW_LAT, MOSCOW_LON, lat, lon);
+    const roadKm = Math.round(straightKm * 1.2);
+    if (straightKm <= 16.5) {
+      return {
+        price: 0,
+        roadKm,
+        eta: '1 день (свой курьер)',
+        zoneKey: 'moscow',
+        desc: 'В пределах МКАД: доставка бесплатно (своя курьерская служба).',
+      };
+    }
+    if (straightKm <= 65) {
+      const beyondMkad = Math.max(1, Math.round(straightKm - 16));
+      const price = Math.round((1200 + beyondMkad * 45) / 100) * 100;
+      return {
+        price,
+        roadKm,
+        eta: '1–2 дня (фирменный транспорт)',
+        zoneKey: 'mo',
+        desc: `~${beyondMkad} км от МКАД · фирменный транспорт: ${fmt(price)} ₽ (1–2 дня).`,
+      };
+    }
+    const price = Math.min(7900, Math.round((2400 + roadKm * 1.35) / 100) * 100);
+    const days = roadKm < 900 ? '2–4 дня' : roadKm < 2000 ? '4–6 дней' : '6–9 дней';
+    return {
+      price,
+      roadKm,
+      eta: `${days} (ТК ПЭК / Деловые Линии)`,
+      zoneKey: null,
+      desc: `~${fmt(roadKm)} км от Москвы · ТК в обрешётке со страховкой: ${fmt(price)} ₽ (${days}).`,
+    };
+  }
+
   const state = {
     model: 'house',
     size: '180x90',
     finish: 'beech',
-    photoState: 'default', // 'default' | 'open_drawers' | 'no_drawers' | 'no_rail'
+    photoState: 'default',
     opts: { drawers: true, rail: true, mattress: false, custom_size: false, garland: false, assembly: false },
     cityKey: 'moscow',
     deliveryPrice: 0,
@@ -140,38 +230,30 @@
 
   const fmt = (n) => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
   const vidEl = document.getElementById('drawersVideo');
+  const bedImg = document.getElementById('liveBedPhoto');
   const mapFrame = document.getElementById('yandexMapFrame');
-  let lastMapKey = 'moscow';
+  let lastMapSrc = '';
 
-  function updateYandexMap(cityKey) {
-    const c = CITIES[cityKey];
-    if (!c || !mapFrame || cityKey === lastMapKey) return;
-    lastMapKey = cityKey;
-    const lon = c.lon.toFixed(6);
-    const lat = c.lat.toFixed(6);
-    mapFrame.src = `https://yandex.ru/map-widget/v1/?ll=${lon}%2C${lat}&z=${c.zoom}&pt=${lon}%2C${lat},pm2rdm`;
+  function setYandexMapCoords(lat, lon, zoom = 10) {
+    if (!mapFrame) return;
+    const lonS = Number(lon).toFixed(6);
+    const latS = Number(lat).toFixed(6);
+    const next = `https://yandex.ru/map-widget/v1/?ll=${lonS}%2C${latS}&z=${zoom}&pt=${lonS}%2C${latS},pm2rdm`;
+    if (next !== lastMapSrc) {
+      lastMapSrc = next;
+      mapFrame.src = next;
+    }
   }
 
-  function stopVideo() {
+  // === ZERO-FLICKER DRAWER VIDEO TRANSITION ===
+  let vidRunId = 0;
+
+  function stopVideoImmediate() {
+    vidRunId += 1;
     if (!vidEl) return;
     vidEl.pause();
     vidEl.classList.remove('is-playing');
   }
-
-  function playDrawerVideo(direction) {
-    if (!vidEl) return;
-    const src = VIDEOS[direction]?.[state.finish] || VIDEOS[direction]?.beech;
-    if (!src) return;
-    if (vidEl.getAttribute('src') !== src) {
-      vidEl.setAttribute('src', src);
-      vidEl.load();
-    }
-    vidEl.currentTime = 0;
-    vidEl.classList.add('is-playing');
-    vidEl.play().catch(() => vidEl.classList.remove('is-playing'));
-  }
-
-  vidEl?.addEventListener('ended', () => vidEl.classList.remove('is-playing'));
 
   function resolvePhoto() {
     if (state.model === 'house') {
@@ -184,49 +266,101 @@
     return PHOTOS[state.model]?.[state.finish] || PHOTOS.house.beech;
   }
 
-  function selectCity(key) {
-    const c = CITIES[key];
-    if (!c) return;
-    state.cityKey = key;
-    state.deliveryLabel = c.label;
-    state.deliveryPrice = c.price;
-    const inp = document.getElementById('cityInput');
-    if (inp) inp.value = c.label;
-    const hint = document.getElementById('deliveryHint');
-    if (hint) hint.textContent = c.note;
-    updateYandexMap(key);
-    syncUI();
+  function playSeamlessDrawerVideo(direction, finalPhotoUrl) {
+    if (!vidEl || !bedImg) return;
+    const runId = ++vidRunId;
+    const videoUrl = VIDEOS[direction]?.[state.finish] || VIDEOS[direction]?.beech;
+    if (!videoUrl) {
+      bedImg.src = finalPhotoUrl;
+      return;
+    }
+
+    // 1) Preload destination photo in background WITHOUT changing visible bedImg yet!
+    const preload = new Image();
+    preload.src = finalPhotoUrl;
+
+    // 2) Prepare video on top (kept opacity: 0 until first frame is actually painted!)
+    vidEl.classList.remove('is-playing');
+    if (vidEl.getAttribute('src') !== videoUrl) {
+      vidEl.setAttribute('src', videoUrl);
+      vidEl.load();
+    } else {
+      vidEl.currentTime = 0;
+    }
+
+    let revealed = false;
+    const revealVideoAndSwapBehind = () => {
+      if (runId !== vidRunId || revealed) return;
+      revealed = true;
+      // Show video now that its first frame is painted
+      vidEl.classList.add('is-playing');
+      // Two animation frames later (video is solidly covering bedImg), swap underlying img to final state
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          if (runId === vidRunId) {
+            bedImg.src = finalPhotoUrl;
+          }
+        });
+      });
+    };
+
+    const startPlayback = () => {
+      if (runId !== vidRunId) return;
+      vidEl.currentTime = 0;
+      const p = vidEl.play();
+      if (typeof vidEl.requestVideoFrameCallback === 'function') {
+        vidEl.requestVideoFrameCallback(() => revealVideoAndSwapBehind());
+      } else {
+        vidEl.addEventListener('playing', () => requestAnimationFrame(revealVideoAndSwapBehind), { once: true });
+      }
+      if (p && typeof p.catch === 'function') {
+        p.catch(() => {
+          if (runId === vidRunId) {
+            vidEl.classList.remove('is-playing');
+            bedImg.src = finalPhotoUrl;
+          }
+        });
+      }
+    };
+
+    if (vidEl.readyState >= 2) {
+      startPlayback();
+    } else {
+      vidEl.addEventListener('canplay', startPlayback, { once: true });
+    }
+
+    vidEl.onended = () => {
+      if (runId !== vidRunId) return;
+      const finishHide = () => {
+        if (runId !== vidRunId) return;
+        bedImg.src = finalPhotoUrl;
+        requestAnimationFrame(() => {
+          if (runId === vidRunId) vidEl.classList.remove('is-playing');
+        });
+      };
+      if (preload.complete) finishHide();
+      else {
+        preload.onload = finishHide;
+        preload.onerror = finishHide;
+      }
+    };
   }
 
-  function estimateCityByText(raw) {
-    const q = raw.trim().toLowerCase();
-    if (!q) return { key: 'moscow', label: CITIES.moscow.label, price: 0, note: CITIES.moscow.note };
-    if (/(москва|мкад|зеленоград)/.test(q)) return { key: 'moscow', label: `г. ${raw.trim()} (МКАД)`, price: 0, note: CITIES.moscow.note };
-    if (/(химки|мытищи|одинцово|балашиха|подольск|королев|королёв|люберцы|красногорск|московская|область)/.test(q)) return { key: 'mo', label: `МО · ${raw.trim()}`, price: 1900, note: CITIES.mo.note };
-    if (/(питер|петербург|спб|ленинград|тверь|ярославль|тула|калуга|воронеж|рязань)/.test(q)) return { key: 'spb', label: `г. ${raw.trim()}`, price: 3200, note: CITIES.spb.note };
-    if (/(казан|нижний|новгород|самара|саратов|уфа|пермь|волгоград)/.test(q)) return { key: 'kazan', label: `г. ${raw.trim()}`, price: 3400, note: CITIES.kazan.note };
-    if (/(краснодар|ростов|сочи|ставрополь|крым|севастополь)/.test(q)) return { key: 'south', label: `г. ${raw.trim()}`, price: 4200, note: CITIES.south.note };
-    if (/(екатеринбург|екб|челябинск|тюмень|омск)/.test(q)) return { key: 'ekb', label: `г. ${raw.trim()}`, price: 4400, note: CITIES.ekb.note };
-    return { key: 'nsk', label: `г. ${raw.trim()} (ТК по РФ)`, price: 5500, note: CITIES.nsk.note };
-  }
-
-  // videoAction: null | 'open' | 'close'
   function syncUI(videoAction = null) {
     const m = MODELS[state.model];
     const s = SIZES[state.size];
     const f = FINISHES[state.finish];
+    const nextSrc = resolvePhoto();
 
     if (videoAction && state.model === 'house') {
-      playDrawerVideo(videoAction);
+      // Seamless transition: DO NOT touch bedImg.src before video paints frame 0!
+      playSeamlessDrawerVideo(videoAction, nextSrc);
     } else {
-      stopVideo();
-    }
-
-    const img = document.getElementById('liveBedPhoto');
-    const nextSrc = resolvePhoto();
-    if (img && img.getAttribute('src') !== nextSrc) {
-      img.src = nextSrc;
-      img.alt = `${m.name} · ${f.name}`;
+      stopVideoImmediate();
+      if (bedImg && bedImg.getAttribute('src') !== nextSrc) {
+        bedImg.src = nextSrc;
+        bedImg.alt = `${m.name} · ${f.name}`;
+      }
     }
 
     const isHouse = state.model === 'house';
@@ -295,7 +429,7 @@
       `Размер: ${s.label} см`,
       `Оттенок: ${f.name}`,
       `Опции: ${chosenOpts.length ? chosenOpts.join(', ') : 'базовая комплектация'}`,
-      `Доставка: ${state.deliveryLabel} (${state.deliveryPrice ? fmt(state.deliveryPrice) + ' ₽' : 'бесплатно'})`,
+      `Адрес доставки: ${state.deliveryLabel} (${state.deliveryPrice ? fmt(state.deliveryPrice) + ' ₽' : 'бесплатно'})`,
       `Ориентир итого: от ${fmt(total)} ₽`,
     ];
     if (state.note.trim()) draftLines.push(`Пожелания: ${state.note.trim()}`);
@@ -318,10 +452,133 @@
     }
   }
 
-  // Invisible hotspot directly on drawers!
   document.getElementById('drawerHotspot')?.addEventListener('click', toggleDrawers);
 
-  // Catalog cards live color swap
+  // === EXACT ADDRESS AUTOCOMPLETE (Nominatim + instant local presets) ===
+  const cityInput = document.getElementById('cityInput');
+  const addrDropdown = document.getElementById('addressDropdown');
+  let searchTimer = 0;
+  let searchSeq = 0;
+
+  function renderAddressSuggestions(items) {
+    if (!addrDropdown) return;
+    if (!items.length) {
+      addrDropdown.hidden = true;
+      addrDropdown.innerHTML = '';
+      return;
+    }
+    addrDropdown.innerHTML = items.map((it, idx) => {
+      const calc = calcDeliveryByCoords(it.lat, it.lon);
+      const priceTxt = calc.price ? `${fmt(calc.price)} ₽` : '0 ₽';
+      return `<button type="button" class="addr-opt" role="option" data-idx="${idx}">
+        <span class="addr-opt-main">
+          <span class="addr-opt-title">${it.title}</span>
+          <span class="addr-opt-sub">${it.sub || calc.eta}</span>
+        </span>
+        <span class="addr-opt-price">${priceTxt}</span>
+      </button>`;
+    }).join('');
+    addrDropdown.hidden = false;
+
+    addrDropdown.querySelectorAll('.addr-opt').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const it = items[Number(btn.dataset.idx)];
+        if (!it) return;
+        applyExactAddress(it);
+      });
+    });
+  }
+
+  function applyExactAddress(it) {
+    const calc = calcDeliveryByCoords(it.lat, it.lon);
+    state.cityKey = calc.zoneKey || '';
+    state.deliveryLabel = it.title;
+    state.deliveryPrice = calc.price;
+    if (cityInput) cityInput.value = it.title;
+    if (addrDropdown) addrDropdown.hidden = true;
+    const hint = document.getElementById('deliveryHint');
+    if (hint) hint.textContent = `${it.title} · ${calc.desc}`;
+    setYandexMapCoords(it.lat, it.lon, it.zoom || 15);
+    syncUI();
+  }
+
+  async function fetchNominatim(q, seq) {
+    try {
+      const url = `https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&countrycodes=ru&accept-language=ru&limit=6&q=${encodeURIComponent(q)}`;
+      const r = await fetch(url, { headers: { Accept: 'application/json' } });
+      if (!r.ok || seq !== searchSeq) return;
+      const data = await r.json();
+      if (seq !== searchSeq || !Array.isArray(data) || !data.length) return;
+      const mapped = data.map((row) => {
+        const a = row.address || {};
+        const city = a.city || a.town || a.village || a.state || '';
+        const road = a.road || a.pedestrian || a.suburb || '';
+        const house = a.house_number || '';
+        const shortParts = [city, road, house].filter(Boolean);
+        const title = shortParts.length ? shortParts.join(', ') : row.display_name.split(',').slice(0, 3).join(',');
+        return {
+          title,
+          sub: a.state || a.county || 'Россия',
+          lat: parseFloat(row.lat),
+          lon: parseFloat(row.lon),
+          zoom: house || road ? 16 : 11,
+        };
+      });
+      renderAddressSuggestions(mapped);
+    } catch {
+      // Fallback gracefully to local presets already shown
+    }
+  }
+
+  cityInput?.addEventListener('input', (e) => {
+    const q = e.target.value.trim();
+    if (q.length < 2) {
+      if (addrDropdown) addrDropdown.hidden = true;
+      return;
+    }
+    const ql = q.toLowerCase();
+    const localHits = LOCAL_ADDRESS_PRESETS.filter(
+      (p) => p.title.toLowerCase().includes(ql) || p.sub.toLowerCase().includes(ql)
+    ).slice(0, 5);
+    if (localHits.length) renderAddressSuggestions(localHits);
+
+    clearTimeout(searchTimer);
+    const seq = ++searchSeq;
+    searchTimer = setTimeout(() => fetchNominatim(q, seq), 280);
+  });
+
+  cityInput?.addEventListener('focus', () => {
+    const q = cityInput.value.trim();
+    if (!q) {
+      renderAddressSuggestions(LOCAL_ADDRESS_PRESETS.slice(0, 5));
+    }
+  });
+
+  document.addEventListener('click', (e) => {
+    if (addrDropdown && !addrDropdown.hidden && !e.target.closest('.address-autocomplete')) {
+      addrDropdown.hidden = true;
+    }
+  });
+
+  function selectCity(key) {
+    const c = CITIES[key];
+    if (!c) return;
+    state.cityKey = key;
+    state.deliveryLabel = c.label;
+    state.deliveryPrice = c.price;
+    if (cityInput) cityInput.value = c.label;
+    if (addrDropdown) addrDropdown.hidden = true;
+    const hint = document.getElementById('deliveryHint');
+    if (hint) hint.textContent = c.note;
+    setYandexMapCoords(c.lat, c.lon, c.zoom);
+    syncUI();
+  }
+
+  document.querySelectorAll('#deliveryChips .city-chip').forEach((chip) => {
+    chip.addEventListener('click', () => selectCity(chip.dataset.city));
+  });
+
+  // === CATALOG CARDS LIVE COLOR SWAP ===
   document.querySelectorAll('#catalogGrid .tylko-card').forEach((card) => {
     const model = card.dataset.cardModel;
     const img = card.querySelector('.card-photo');
@@ -344,7 +601,7 @@
     });
   });
 
-  // Drum arrows & items: KEEP open_drawers fixed when switching colors!
+  // === COLOR DRUM (KEEP open_drawers FIXED!) ===
   function switchFinish(nextFinish) {
     state.finish = nextFinish;
     if (state.photoState !== 'open_drawers') {
@@ -419,20 +676,6 @@
     });
   });
 
-  // Delivery chips & input
-  document.querySelectorAll('#deliveryChips .city-chip').forEach((chip) => {
-    chip.addEventListener('click', () => selectCity(chip.dataset.city));
-  });
-  document.getElementById('cityInput')?.addEventListener('input', (e) => {
-    const est = estimateCityByText(e.target.value);
-    state.cityKey = est.key;
-    state.deliveryLabel = est.label;
-    state.deliveryPrice = est.price;
-    document.getElementById('deliveryHint').textContent = est.note;
-    updateYandexMap(est.key);
-    syncUI();
-  });
-
   document.getElementById('btnResetOpts')?.addEventListener('click', () => {
     Object.keys(state.opts).forEach((k) => { state.opts[k] = false; });
     state.photoState = 'default';
@@ -451,7 +694,7 @@
     copyText(state.lastDraftText, 'Расчёт скопирован · Открываем @site7770');
   });
 
-  // Before/After
+  // === BEFORE / AFTER ===
   const baRange = document.getElementById('baRange');
   const baBeforeClip = document.getElementById('baBeforeClip');
   const baDivider = document.getElementById('baDivider');
@@ -463,7 +706,7 @@
   baRange?.addEventListener('input', (e) => updateBA(e.target.value));
   updateBA(50);
 
-  // Craft pills
+  // === CRAFT PILLS ===
   const CRAFT = [
     { step: 'УЗЕЛ 01 / 06', title: 'Скругление всех кромок радиусом R4', desc: 'Каждую деталь фрезеруем и шлифуем вручную в 3 прохода зерном до P320. Никаких острых граней, заноз или жёстких стыков.', spec: 'Стандарт: ручная финишная шлифовка P320' },
     { step: 'УЗЕЛ 02 / 06', title: 'Цельный массив кавказского бука', desc: 'Никакого ДСП и пустотелого ЛДСП. Плотная древесина камерной сушки не рассыхается и держит крепёж годами.', spec: 'Влажность древесины: 8–10% (камерная сушка)' },
@@ -482,6 +725,174 @@
       document.getElementById('hsDesc').textContent = item.desc;
       document.getElementById('hsSpec').textContent = item.spec;
     });
+  });
+
+  // === GSAP STAGGERED MENU ===
+  function initStaggeredMenu() {
+    const scope = document.getElementById('smScope');
+    const panel = document.getElementById('smPanel');
+    const backdrop = document.getElementById('smBackdrop');
+    const preLayers = Array.from(document.querySelectorAll('#smPreLayers .sm-prelayer'));
+    const toggleBtn = document.getElementById('smToggleBtn');
+    const closeInside = document.getElementById('smCloseInside');
+    const textInner = document.getElementById('smToggleText');
+    const plusH = document.getElementById('smPlusH');
+    const plusV = document.getElementById('smPlusV');
+    if (!scope || !panel || !toggleBtn) return;
+
+    let isOpen = false;
+    const hasGsap = typeof window.gsap !== 'undefined';
+
+    if (hasGsap) {
+      window.gsap.set([panel, ...preLayers], { xPercent: 100 });
+    } else {
+      [panel, ...preLayers].forEach((el) => { el.style.transform = 'translateX(100%)'; });
+    }
+
+    function setOpen(next) {
+      if (next === isOpen) return;
+      isOpen = next;
+      toggleBtn.setAttribute('aria-expanded', String(isOpen));
+      scope.setAttribute('aria-hidden', String(!isOpen));
+      scope.classList.toggle('is-open', isOpen);
+      backdrop?.classList.toggle('is-open', isOpen);
+
+      const labels = Array.from(panel.querySelectorAll('.sm-label'));
+      if (hasGsap) {
+        const g = window.gsap;
+        g.killTweensOf([panel, ...preLayers, ...labels, textInner, plusH, plusV]);
+        if (isOpen) {
+          g.set(labels, { yPercent: 120, rotate: 4 });
+          const tl = g.timeline();
+          preLayers.forEach((layer, idx) => {
+            tl.to(layer, { xPercent: 0, duration: 0.48, ease: 'power4.out' }, idx * 0.06);
+          });
+          tl.to(panel, { xPercent: 0, duration: 0.62, ease: 'power4.out' }, 0.14);
+          tl.to(labels, { yPercent: 0, rotate: 0, duration: 0.75, ease: 'power4.out', stagger: 0.06 }, 0.24);
+          g.to(textInner, { yPercent: -50, duration: 0.4, ease: 'power4.out' });
+          g.to(plusH, { rotate: 45, duration: 0.4, ease: 'power4.out' });
+          g.to(plusV, { rotate: 135, duration: 0.4, ease: 'power4.out' });
+        } else {
+          g.to([...preLayers, panel], { xPercent: 100, duration: 0.34, ease: 'power3.in', stagger: { each: 0.04, from: 'end' } });
+          g.to(textInner, { yPercent: 0, duration: 0.35, ease: 'power3.out' });
+          g.to(plusH, { rotate: 0, duration: 0.35, ease: 'power3.out' });
+          g.to(plusV, { rotate: 0, duration: 0.35, ease: 'power3.out' });
+        }
+      } else {
+        [panel, ...preLayers].forEach((el) => { el.style.transform = isOpen ? 'translateX(0)' : 'translateX(100%)'; });
+      }
+    }
+
+    toggleBtn.addEventListener('click', () => setOpen(!isOpen));
+    closeInside?.addEventListener('click', () => setOpen(false));
+    backdrop?.addEventListener('click', () => setOpen(false));
+    panel.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setOpen(false)));
+    window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && isOpen) setOpen(false); });
+  }
+
+  // === GSAP MASONRY GALLERY ===
+  function initMasonryGallery() {
+    const container = document.getElementById('masonryGallery');
+    if (!container) return;
+
+    const ITEMS = [
+      { id: 'm1', img: PHOTOS.house.sage, hRatio: 0.72, title: 'Домик «Сканди» · Шалфей', sub: 'Настроить в конфигураторе', model: 'house', finish: 'sage', open: false },
+      { id: 'm2', img: PHOTOS.bunk.oak, hRatio: 0.92, title: 'Двухъярусная «Лофт» · Дуб', sub: 'Для двоих детей', model: 'bunk', finish: 'oak', open: false },
+      { id: 'm3', img: PHOTOS.house.open.milk, hRatio: 0.68, title: 'Домик «Сканди» · Молоко', sub: 'Открытые ящики', model: 'house', finish: 'milk', open: true },
+      { id: 'm4', img: PHOTOS.classic.graphite, hRatio: 0.85, title: 'Классика «Нордик» · Графит', sub: 'Матовая эмаль EN 71-3', model: 'classic', finish: 'graphite', open: false },
+      { id: 'm5', img: PHOTOS.bunk.sage, hRatio: 0.76, title: 'Двухъярусная «Лофт» · Шалфей', sub: 'Усиленный массив', model: 'bunk', finish: 'sage', open: false },
+      { id: 'm6', img: PHOTOS.house.open.oak, hRatio: 0.82, title: 'Домик «Сканди» · Тёплый дуб', sub: 'Ящики на мягких колёсах', model: 'house', finish: 'oak', open: true },
+      { id: 'm7', img: PHOTOS.classic.beech, hRatio: 0.70, title: 'Классика «Нордик» · Бук', sub: 'Натуральный массив', model: 'classic', finish: 'beech', open: false },
+      { id: 'm8', img: PHOTOS.bunk.milk, hRatio: 0.80, title: 'Двухъярусная «Лофт» · Молоко', sub: 'Сканди-интерьер', model: 'bunk', finish: 'milk', open: false },
+    ];
+
+    container.innerHTML = ITEMS.map((it) => `
+      <div class="masonry-item" data-mid="${it.id}" tabindex="0" role="button" aria-label="${it.title}">
+        <img src="${it.img}" alt="${it.title}" loading="lazy">
+        <div class="masonry-overlay">
+          <strong>${it.title}</strong>
+          <span>${it.sub} →</span>
+        </div>
+      </div>
+    `).join('');
+
+    const els = Array.from(container.querySelectorAll('.masonry-item'));
+    let animatedIn = false;
+
+    function layout(animateEntrance = false) {
+      const w = container.clientWidth;
+      if (!w) return;
+      const cols = w >= 1200 ? 4 : w >= 780 ? 3 : w >= 480 ? 2 : 1;
+      const gap = 18;
+      const colW = (w - gap * (cols - 1)) / cols;
+      const heights = new Array(cols).fill(0);
+
+      ITEMS.forEach((it, idx) => {
+        const el = els[idx];
+        const col = heights.indexOf(Math.min(...heights));
+        const x = col * (colW + gap);
+        const y = heights[col];
+        const h = Math.round(colW * it.hRatio);
+        heights[col] += h + gap;
+
+        if (typeof window.gsap !== 'undefined') {
+          if (animateEntrance) {
+            window.gsap.fromTo(
+              el,
+              { opacity: 0, x, y: y + 48, width: colW, height: h, filter: 'blur(12px)' },
+              { opacity: 1, x, y, width: colW, height: h, filter: 'blur(0px)', duration: 0.85, ease: 'power3.out', delay: idx * 0.05 }
+            );
+          } else {
+            window.gsap.to(el, { x, y, width: colW, height: h, duration: 0.45, ease: 'power3.out', overwrite: 'auto' });
+          }
+        } else {
+          el.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+          el.style.width = `${colW}px`;
+          el.style.height = `${h}px`;
+        }
+      });
+
+      container.style.height = `${Math.max(...heights) - gap}px`;
+    }
+
+    // Hover scale & click-to-configure
+    els.forEach((el, idx) => {
+      const it = ITEMS[idx];
+      el.addEventListener('mouseenter', () => {
+        if (typeof window.gsap !== 'undefined') window.gsap.to(el, { scale: 0.97, duration: 0.35, ease: 'power2.out' });
+      });
+      el.addEventListener('mouseleave', () => {
+        if (typeof window.gsap !== 'undefined') window.gsap.to(el, { scale: 1, duration: 0.35, ease: 'power2.out' });
+      });
+      el.addEventListener('click', () => {
+        state.model = it.model;
+        state.finish = it.finish;
+        state.photoState = it.open ? 'open_drawers' : 'default';
+        syncUI();
+        document.getElementById('calc')?.scrollIntoView({ behavior: 'smooth' });
+        showToast(`Открыто в конфигураторе: ${it.title}`);
+      });
+    });
+
+    const ro = new ResizeObserver(() => layout(false));
+    ro.observe(container);
+
+    const io = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting) && !animatedIn) {
+        animatedIn = true;
+        layout(true);
+        io.disconnect();
+      }
+    }, { threshold: 0.1 });
+    io.observe(container);
+    layout(false);
+  }
+
+  // Wait for deferred GSAP before initializing GSAP widgets
+  window.addEventListener('DOMContentLoaded', () => {
+    initCursor();
+    initStaggeredMenu();
+    initMasonryGallery();
   });
 
   syncUI();
