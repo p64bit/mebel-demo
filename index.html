@@ -1,516 +1,523 @@
 <!doctype html>
-<html lang="ru" data-theme="light">
+<html lang="ru">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Мастерская детских кроватей из массива бука · Конфигуратор</title>
-  <meta name="description" content="Детские кровати на заказ из массива бука и дуба: кровать-домик, классика и двухъярусные. Живой фото- и 3D-конфигуратор с расчётом цены за минуту.">
-  <meta property="og:title" content="Детские кровати на заказ из массива бука · Конфигуратор">
-  <meta property="og:description" content="Выберите модель, размер, покрытие EN 71-3 и опции. Посмотрите реальные фото, покрутите 3D-модель и получите готовый расчёт в Telegram.">
+  <title>Детские кровати на заказ из массива бука · Фото-конфигуратор</title>
+  <meta name="description" content="Детские кровати из массива бука и дуба на заказ с точностью до сантиметра. Выберите модель, цвет, ящики и бортик на реальных фото и соберите расчёт для Telegram.">
+  <meta property="og:title" content="Детские кровати на заказ из массива бука · Фото-конфигуратор">
+  <meta property="og:description" content="Реальные фото всех цветов и комплектаций в единой комнате, видео-анимация ящиков и калькулятор заявки в Telegram @site7770.">
   <meta property="og:type" content="website">
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,600&family=JetBrains+Mono:wght@500;600&family=Jura:wght@400;500;600;700&family=Tektur:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./styles.css?v=2">
-  <script type="importmap">
-    {
-      "imports": {
-        "three": "./vendor/three.module.js"
-      }
-    }
-  </script>
+  <link rel="stylesheet" href="./styles.css?v=3">
 </head>
 <body>
   <div class="scroll-bar" id="scrollBar" aria-hidden="true"></div>
 
-  <!-- HEADER -->
+  <!-- TOP PROMO STRIP (Tylko signature) -->
+  <div class="top-strip">
+    <div class="wide-wrap top-strip-row">
+      <span>Изготовление по вашим размерам с точностью до 1 см</span>
+      <span class="strip-sep">·</span>
+      <span>Эко-покрытие EN 71-3</span>
+      <span class="strip-sep">·</span>
+      <span>Доставка по всей РФ</span>
+      <span class="strip-sep">·</span>
+      <a href="https://t.me/site7770" target="_blank" rel="noopener noreferrer" class="strip-link">Telegram @site7770</a>
+    </div>
+  </div>
+
+  <!-- FULL-WIDTH HEADER (Tylko clean bar) -->
   <header class="site-header">
-    <div class="container header-grid">
+    <div class="wide-wrap header-row">
       <a href="#top" class="brand">
         <span class="brand-mark" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 10v10h14V10"/><path d="M5 16h14"/></svg>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 10v10h14V10"/><path d="M5 16h14"/></svg>
         </span>
-        <span class="brand-text">
-          <span class="brand-name" data-wl-hide>ДревоДом</span>
-          <span class="brand-name wl-only">Детские кровати</span>
-          <span class="brand-sub">Столярная мастерская</span>
-        </span>
+        <span class="brand-name" data-wl-hide>ДревоДом</span>
+        <span class="brand-name wl-only">Детские кровати</span>
       </a>
 
-      <nav class="nav-links" aria-label="Разделы сайта">
-        <a href="#configurator">Конфигуратор</a>
-        <a href="#models">Модели</a>
-        <a href="#safety">Безопасность</a>
+      <nav class="nav-links" aria-label="Навигация">
+        <a href="#catalog">Коллекция</a>
+        <a href="#calc">Конфигуратор и цены</a>
         <a href="#before-after">До / После</a>
+        <a href="#craft">Материалы и узлы</a>
         <a href="#faq">Вопросы</a>
       </nav>
 
       <div class="header-actions">
-        <button type="button" class="icon-btn" id="themeToggle" aria-label="Переключить тему" title="Светлая / тёмная тема">
-          <svg id="themeIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-        </button>
-        <a href="#configurator" class="btn btn-primary btn-sm">Рассчитать</a>
+        <a href="https://t.me/site7770" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">@site7770</a>
+        <a href="#calc" class="btn btn-dark btn-sm">Собрать кровать</a>
       </div>
     </div>
   </header>
 
   <main id="top">
-    <!-- HERO (Dr. Lopatin clean airy studio style + floating 3D woodworking tools) -->
-    <section class="hero">
-      <div class="container hero-grid">
-        <div class="hero-copy">
-          <div class="hero-pill">
-            <span class="dot-live"></span>
-            <span>Собственное столярное производство · Доставка по РФ</span>
+    <!-- FULL-BLEED HERO (Tylko 1-to-1 full-screen editorial interior photography) -->
+    <section class="hero-full">
+      <img src="./assets/img/hero_tylko.webp" alt="Светлая скандинавская детская комната с кроватью-домиком из массива бука" class="hero-bg-img" width="1376" height="768">
+      <div class="hero-scrim" aria-hidden="true"></div>
+      <div class="wide-wrap hero-content-wrap">
+        <div class="hero-card-copy">
+          <p class="hero-eyebrow">Сделано на заказ · Массив бука и дуба</p>
+          <h1 class="hero-title">Детские кровати, которые <span class="serif-accent">идеально</span> вписываются в комнату</h1>
+          <p class="hero-lead">Выберите модель, оттенок, ящики и съёмный бортик прямо на реальных фото в единой сцене. Сразу посчитаем ориентир цены и соберём готовую заявку для мастера.</p>
+          <div class="hero-actions">
+            <a href="#calc" class="btn btn-accent btn-lg">Собрать свою кровать</a>
+            <a href="https://t.me/site7770" target="_blank" rel="noopener noreferrer" class="btn btn-light btn-lg">Написать в @site7770</a>
           </div>
-          <h1 class="hero-title">
-            Детские кровати из массива бука <span class="serif-accent">с точностью</span> до сантиметра
-          </h1>
-          <p class="hero-lead">
-            Соберите свою модель за 1 минуту: выберите размер спального места, безопасное покрытие EN 71-3, выдвижные ящики и съёмный бортик. Сразу увидите ориентир цены без долгих переписок.
-          </p>
-          <div class="hero-cta-row">
-            <a href="#configurator" class="btn btn-primary btn-lg">
-              <span>Собрать в конфигураторе</span>
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 5l7 7-7 7"/></svg>
-            </a>
-            <a href="#before-after" class="btn btn-ghost btn-lg">Смотреть фото до и после</a>
-          </div>
-
-          <div class="hero-stats">
-            <div class="stat-chip">
-              <strong class="mono">10–14 дней</strong>
-              <span>Срок изготовления</span>
-            </div>
-            <div class="stat-chip">
-              <strong class="mono">EN 71-3</strong>
-              <span>Эко-лак для игрушек</span>
-            </div>
-            <div class="stat-chip">
-              <strong class="mono">до 120 кг</strong>
-              <span>Выдержит и родителя</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="hero-visual">
-          <div class="hero-stage-card">
-            <div class="hero-glow" aria-hidden="true"></div>
-            <img src="./assets/img/hero_tools_light.webp" alt="Столярные инструменты ручной работы: буковая киянка, рубанок и рулетка" class="hero-tools-img hero-tools-light" width="760" height="760" decoding="async">
-            <img src="./assets/img/hero_tools_dark.webp" alt="Столярные инструменты ручной работы в тёмной студии" class="hero-tools-img hero-tools-dark" width="760" height="760" decoding="async">
-
-            <div class="float-badge float-badge-top">
-              <span class="float-badge-dot"></span>
-              <span>Массив бука · Скругления R4</span>
-            </div>
-            <div class="float-badge float-badge-bottom">
-              <span class="mono float-badge-num">0 мм</span>
-              <span>Щелей и острых углов</span>
-            </div>
+          <div class="hero-pillars">
+            <span><strong>10–14 дней</strong> срок изготовления</span>
+            <span><strong>EN 71-3</strong> лак для игрушек</span>
+            <span><strong>до 120 кг</strong> выдержит взрослого</span>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- FLAGSHIP CONFIGURATOR (Real Photos default + 3D 360 toggle) -->
-    <section class="section" id="configurator">
-      <div class="container">
-        <div class="section-head">
-          <span class="eyebrow">Интерактивный расчёт</span>
-          <h2 class="section-title">Конфигуратор детской кровати</h2>
-          <p class="section-sub">Переключайте модели, размеры и оттенки. По умолчанию показываем реальные фотографии, а в один клик можно открыть 3D-модель и покрутить её на 360°.</p>
-        </div>
-
-        <div class="config-shell">
-          <!-- LEFT: PHOTO + 3D STAGE -->
-          <div class="config-stage-col">
-            <div class="stage-frame" id="configStageFrame">
-              <div class="stage-top-bar">
-                <div class="mode-switch" role="tablist" aria-label="Режим просмотра">
-                  <button type="button" class="mode-btn is-active" id="btnViewPhoto" role="tab" aria-selected="true">Реальное фото</button>
-                  <button type="button" class="mode-btn" id="btnView3D" role="tab" aria-selected="false">3D-модель 360°</button>
-                </div>
-                <div class="stage-dim-pill mono" id="stageDimBadge">180 × 90 × 168 см</div>
-              </div>
-
-              <!-- REAL PHOTO VIEW (Default) -->
-              <div class="photo-stage is-active" id="photoStage">
-                <img src="./assets/img/bed_house.webp" alt="Кровать-домик из массива бука" id="configRealImg" class="stage-real-photo" width="960" height="640">
-                <div class="photo-caption-bar">
-                  <div class="photo-caption-main">
-                    <span class="finish-swatch-mini" id="stageFinishDot" style="background:#d9b183"></span>
-                    <span id="stageCaptionText">Кровать-домик «Сканди» · Натуральный бук</span>
-                  </div>
-                  <div class="photo-tags" id="stageOptionTags">
-                    <span class="mini-tag">2 ящика</span>
-                    <span class="mini-tag">Бортик</span>
-                  </div>
-                </div>
-              </div>
-
-              <!-- 3D INTERACTIVE VIEW (Toggle) -->
-              <div class="canvas-stage" id="bed3dContainer" aria-hidden="true">
-                <canvas id="bed3dCanvas"></canvas>
-                <div class="stage-3d-controls">
-                  <button type="button" class="chip-ctrl" id="btnToggleDrawers">Выдвинуть ящики</button>
-                  <button type="button" class="chip-ctrl is-active" id="btnToggleScale">Масштаб 115 см</button>
-                  <button type="button" class="chip-ctrl" id="btnToggleLights">Гирлянда</button>
-                </div>
-                <div class="stage-3d-hint">Крутите мышкой или пальцем · Колёсико приближает</div>
-              </div>
-            </div>
-
-            <div class="stage-trust-strip">
-              <div class="trust-item">
-                <span class="trust-icon">✓</span>
-                <span>Сборка за 30 минут по видеоинструкции</span>
-              </div>
-              <div class="trust-item">
-                <span class="trust-icon">✓</span>
-                <span>Гарантия на каркас 3 года</span>
-              </div>
-              <div class="trust-item">
-                <span class="trust-icon">✓</span>
-                <span>Точный расчёт с доставкой в ваш город</span>
-              </div>
-            </div>
+    <!-- TYLKO-STYLE COLLECTION GRID WITH LIVE COLOR SWATCHES ON CARDS -->
+    <section class="sec sec-white" id="catalog">
+      <div class="wide-wrap">
+        <div class="sec-head-split">
+          <div>
+            <p class="eyebrow">Коллекция на заказ</p>
+            <h2 class="sec-title">Кровати, которые растут вместе с ребёнком</h2>
           </div>
-
-          <!-- RIGHT: CONTROLS PANEL -->
-          <div class="config-panel">
-            <!-- 1. Model -->
-            <div class="ctrl-group">
-              <div class="ctrl-label">1. Модель кровати</div>
-              <div class="model-grid" id="modelSelector">
-                <button type="button" class="seg-btn is-active" data-model="house">
-                  <strong>Домик</strong>
-                  <span>«Сканди»</span>
-                </button>
-                <button type="button" class="seg-btn" data-model="classic">
-                  <strong>Классика</strong>
-                  <span>«Нордик»</span>
-                </button>
-                <button type="button" class="seg-btn" data-model="bunk">
-                  <strong>Два яруса</strong>
-                  <span>«Лофт»</span>
-                </button>
-              </div>
-            </div>
-
-            <!-- 2. Size -->
-            <div class="ctrl-group">
-              <div class="ctrl-label">2. Спальное место (Д × Ш)</div>
-              <div class="size-grid" id="sizeSelector">
-                <button type="button" class="size-pill" data-size="160x80">160 × 80</button>
-                <button type="button" class="size-pill is-active" data-size="180x90">180 × 90</button>
-                <button type="button" class="size-pill" data-size="190x90">190 × 90</button>
-                <button type="button" class="size-pill" data-size="200x90">200 × 90</button>
-              </div>
-            </div>
-
-            <!-- 3. Finish -->
-            <div class="ctrl-group">
-              <div class="ctrl-label-row">
-                <span class="ctrl-label">3. Покрытие EN 71-3</span>
-                <span class="ctrl-value" id="finishNameLabel">Натуральный бук</span>
-              </div>
-              <div class="finish-grid" id="finishSelector">
-                <button type="button" class="swatch-btn is-active" data-finish="beech" title="Натуральный бук">
-                  <span class="swatch-dot" style="background:#d9b183"></span>
-                  <span>Бук</span>
-                </button>
-                <button type="button" class="swatch-btn" data-finish="oak" title="Тёплый дуб">
-                  <span class="swatch-dot" style="background:#a77647"></span>
-                  <span>Дуб</span>
-                </button>
-                <button type="button" class="swatch-btn" data-finish="milk" title="Молочная эмаль">
-                  <span class="swatch-dot" style="background:#f3ede3;border:1px solid #cbd5e1"></span>
-                  <span>Молоко</span>
-                </button>
-                <button type="button" class="swatch-btn" data-finish="sage" title="Сканди шалфей">
-                  <span class="swatch-dot" style="background:#7f9987"></span>
-                  <span>Шалфей</span>
-                </button>
-                <button type="button" class="swatch-btn" data-finish="graphite" title="Графит матовый">
-                  <span class="swatch-dot" style="background:#3d4147"></span>
-                  <span>Графит</span>
-                </button>
-              </div>
-            </div>
-
-            <!-- 4. Options -->
-            <div class="ctrl-group">
-              <div class="ctrl-label">4. Комплектация</div>
-              <div class="options-stack">
-                <label class="opt-row">
-                  <span class="opt-left">
-                    <input type="checkbox" id="optDrawers" checked>
-                    <span>2 выдвижных ящика на колёсиках</span>
-                  </span>
-                  <span class="opt-price mono">+5 400 ₽</span>
-                </label>
-                <label class="opt-row">
-                  <span class="opt-left">
-                    <input type="checkbox" id="optRail" checked>
-                    <span>Съёмный защитный бортик</span>
-                  </span>
-                  <span class="opt-price mono">+2 900 ₽</span>
-                </label>
-                <label class="opt-row">
-                  <span class="opt-left">
-                    <input type="checkbox" id="optMattress">
-                    <span>Ортопедический матрас (кокос + латекс)</span>
-                  </span>
-                  <span class="opt-price mono">+11 900 ₽</span>
-                </label>
-              </div>
-            </div>
-
-            <!-- 5. Price & Actions -->
-            <div class="price-box">
-              <div class="price-top">
-                <div>
-                  <div class="price-caption">Ориентир стоимости</div>
-                  <div class="price-total mono" id="priceTotal">33 200 ₽</div>
-                </div>
-                <div class="price-part">
-                  <span class="part-badge">Рассрочка 0%</span>
-                  <span class="mono" id="priceMonthly">5 533 ₽ / мес</span>
-                </div>
-              </div>
-
-              <div class="panel-actions">
-                <button type="button" class="btn btn-primary btn-full" id="btnSendTg">Отправить расчёт в Telegram</button>
-                <button type="button" class="btn btn-ghost btn-full" id="btnCopySpec">Скопировать комплектацию</button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- W11: MODELS SHOWCASE WITH REAL PHOTOS -->
-    <section class="section section-alt" id="models">
-      <div class="container">
-        <div class="section-head">
-          <span class="eyebrow">Коллекция мастерской</span>
-          <h2 class="section-title">Три проверенные конструкции под любой возраст</h2>
-          <p class="section-sub">Нажмите на любую модель, чтобы сразу открыть её в конфигураторе с нужными опциями.</p>
+          <p class="sec-lead">Нажмите на любой цвет прямо на карточке: комната остаётся на месте, меняется только оттенок кровати.</p>
         </div>
 
-        <div class="models-cards-grid">
-          <article class="model-card" data-pick-model="house">
-            <div class="model-card-media">
-              <img src="./assets/img/bed_house.webp" alt="Кровать-домик Сканди" loading="lazy" width="640" height="440">
-              <span class="model-age-badge">От 2 до 10 лет</span>
+        <div class="tylko-grid" id="catalogGrid">
+          <!-- Card 1: House -->
+          <article class="tylko-card" data-card-model="house">
+            <div class="tylko-card-media">
+              <img src="./assets/img/scenes/house_beech.webp" alt="Кровать-домик Сканди" class="card-photo" width="1376" height="768">
+              <span class="tylko-tag">Хит продаж · От 2 до 10 лет</span>
             </div>
-            <div class="model-card-body">
-              <div class="model-card-top">
+            <div class="tylko-card-body">
+              <div class="tylko-swatches" role="group" aria-label="Оттенки модели Домик">
+                <button type="button" class="c-dot is-active" data-finish="beech" style="--c:#d9b183" title="Натуральный бук" aria-label="Натуральный бук"></button>
+                <button type="button" class="c-dot" data-finish="oak" style="--c:#a77647" title="Тёплый дуб" aria-label="Тёплый дуб"></button>
+                <button type="button" class="c-dot" data-finish="milk" style="--c:#f3ede3" title="Молочная эмаль" aria-label="Молочная эмаль"></button>
+                <button type="button" class="c-dot" data-finish="sage" style="--c:#7f9987" title="Сканди шалфей" aria-label="Сканди шалфей"></button>
+                <button type="button" class="c-dot" data-finish="graphite" style="--c:#3d4147" title="Графит матовый" aria-label="Графит матовый"></button>
+                <span class="c-count">5 цветов</span>
+              </div>
+              <div class="tylko-card-meta">
                 <h3>Кровать-домик «Сканди»</h3>
-                <span class="mono model-card-price">от 24 900 ₽</span>
+                <span class="mono tylko-price">от 24 900 ₽</span>
               </div>
-              <p>Низкий вход без риска падения, крыша для балдахина или гирлянды и два глубоких ящика под игрушки.</p>
-              <button type="button" class="btn btn-soft btn-sm pick-model-btn" data-pick-model="house">Открыть в конфигураторе</button>
+              <p class="tylko-desc">Низкий вход, крыша-каркас для гирлянды или балдахина, два глубоких ящика и съёмный бортик.</p>
+              <button type="button" class="btn btn-outline btn-full card-go-calc" data-go-model="house">Настроить в конфигураторе</button>
             </div>
           </article>
 
-          <article class="model-card" data-pick-model="classic">
-            <div class="model-card-media">
-              <img src="./assets/img/bed_classic.webp" alt="Классическая детская кровать Нордик" loading="lazy" width="640" height="440">
-              <span class="model-age-badge">От 3 до 15 лет</span>
+          <!-- Card 2: Classic -->
+          <article class="tylko-card" data-card-model="classic">
+            <div class="tylko-card-media">
+              <img src="./assets/img/scenes/classic_milk.webp" alt="Классика Нордик" class="card-photo" width="1376" height="768" loading="lazy">
+              <span class="tylko-tag">От 3 до 15 лет</span>
             </div>
-            <div class="model-card-body">
-              <div class="model-card-top">
+            <div class="tylko-card-body">
+              <div class="tylko-swatches" role="group" aria-label="Оттенки модели Классика">
+                <button type="button" class="c-dot" data-finish="beech" style="--c:#d9b183" title="Натуральный бук" aria-label="Натуральный бук"></button>
+                <button type="button" class="c-dot" data-finish="oak" style="--c:#a77647" title="Тёплый дуб" aria-label="Тёплый дуб"></button>
+                <button type="button" class="c-dot is-active" data-finish="milk" style="--c:#f3ede3" title="Молочная эмаль" aria-label="Молочная эмаль"></button>
+                <button type="button" class="c-dot" data-finish="sage" style="--c:#7f9987" title="Сканди шалфей" aria-label="Сканди шалфей"></button>
+                <button type="button" class="c-dot" data-finish="graphite" style="--c:#3d4147" title="Графит матовый" aria-label="Графит матовый"></button>
+                <span class="c-count">5 цветов</span>
+              </div>
+              <div class="tylko-card-meta">
                 <h3>Классика «Нордик»</h3>
-                <span class="mono model-card-price">от 19 900 ₽</span>
+                <span class="mono tylko-price">от 19 900 ₽</span>
               </div>
-              <p>Лаконичный сканди-силуэт с молочной эмалью и буковыми ножками. Бортик снимается, когда ребёнок вырастает.</p>
-              <button type="button" class="btn btn-soft btn-sm pick-model-btn" data-pick-model="classic">Открыть в конфигураторе</button>
+              <p class="tylko-desc">Лаконичная сканди-форма с мягким скруглённым изголовьем. Бортик снимается без следов, когда ребёнок подрастёт.</p>
+              <button type="button" class="btn btn-outline btn-full card-go-calc" data-go-model="classic">Настроить в конфигураторе</button>
             </div>
           </article>
 
-          <article class="model-card" data-pick-model="bunk">
-            <div class="model-card-media">
-              <img src="./assets/img/bed_bunk.webp" alt="Двухъярусная кровать Лофт" loading="lazy" width="640" height="440">
-              <span class="model-age-badge">Для двоих детей</span>
+          <!-- Card 3: Bunk -->
+          <article class="tylko-card" data-card-model="bunk">
+            <div class="tylko-card-media">
+              <img src="./assets/img/scenes/bunk_oak.webp" alt="Двухъярусная кровать Лофт" class="card-photo" width="1376" height="768" loading="lazy">
+              <span class="tylko-tag">Для двоих детей</span>
             </div>
-            <div class="model-card-body">
-              <div class="model-card-top">
+            <div class="tylko-card-body">
+              <div class="tylko-swatches" role="group" aria-label="Оттенки модели Два яруса">
+                <button type="button" class="c-dot" data-finish="beech" style="--c:#d9b183" title="Натуральный бук" aria-label="Натуральный бук"></button>
+                <button type="button" class="c-dot is-active" data-finish="oak" style="--c:#a77647" title="Тёплый дуб" aria-label="Тёплый дуб"></button>
+                <button type="button" class="c-dot" data-finish="milk" style="--c:#f3ede3" title="Молочная эмаль" aria-label="Молочная эмаль"></button>
+                <button type="button" class="c-dot" data-finish="sage" style="--c:#7f9987" title="Сканди шалфей" aria-label="Сканди шалфей"></button>
+                <button type="button" class="c-dot" data-finish="graphite" style="--c:#3d4147" title="Графит матовый" aria-label="Графит матовый"></button>
+                <span class="c-count">5 цветов</span>
+              </div>
+              <div class="tylko-card-meta">
                 <h3>Двухъярусная «Лофт»</h3>
-                <span class="mono model-card-price">от 36 900 ₽</span>
+                <span class="mono tylko-price">от 36 900 ₽</span>
               </div>
-              <p>Усиленный брус из дуба и бука, высокий бортик на втором этаже, плоские ступени и два вместительных ящика.</p>
-              <button type="button" class="btn btn-soft btn-sm pick-model-btn" data-pick-model="bunk">Открыть в конфигураторе</button>
+              <p class="tylko-desc">Усиленный брус из массива, плоские ступени лестницы, высокий защитный борт второго этажа и два ящика.</p>
+              <button type="button" class="btn btn-outline btn-full card-go-calc" data-go-model="bunk">Настроить в конфигураторе</button>
             </div>
           </article>
         </div>
       </div>
     </section>
 
-    <!-- W03: SAFETY ANATOMY HOTSPOTS ON REAL PHOTO -->
-    <section class="section" id="safety">
-      <div class="container">
-        <div class="section-head">
-          <span class="eyebrow">Анатомия безопасности</span>
-          <h2 class="section-title">6 деталей, за которые родители спокойны</h2>
-          <p class="section-sub">Нажмите на любую точку на фотографии кровати, чтобы посмотреть узел и стандарт безопасности.</p>
+    <!-- FULL-WIDTH PHOTO CONFIGURATOR + BRENDAUTO-STYLE PRICE CALCULATOR -->
+    <section class="sec sec-warm" id="calc">
+      <div class="wide-wrap">
+        <div class="sec-head-split">
+          <div>
+            <p class="eyebrow">Фото-конфигуратор и расчёт цены</p>
+            <h2 class="sec-title">Соберите комплектацию и посмотрите реальный вид</h2>
+          </div>
+          <p class="sec-lead">Меняйте модель, цвет и состояние ящиков или бортика: сцена зафиксирована, а фотография и видео покажут выбранную комплектацию.</p>
         </div>
 
-        <div class="hotspot-layout">
-          <div class="hotspot-photo-wrap">
-            <img src="./assets/img/bed_house.webp" alt="Узлы безопасности детской кровати из массива бука" class="hotspot-photo" width="960" height="640" loading="lazy">
-            <button type="button" class="hs-pin is-active" style="left:48%;top:22%" data-hs="0" aria-label="Точка 1: Скругления R4">1</button>
-            <button type="button" class="hs-pin" style="left:67%;top:37%" data-hs="1" aria-label="Точка 2: Массив бука">2</button>
-            <button type="button" class="hs-pin" style="left:36%;top:50%" data-hs="2" aria-label="Точка 3: Покрытие EN 71-3">3</button>
-            <button type="button" class="hs-pin" style="left:58%;top:64%" data-hs="3" aria-label="Точка 4: Съёмный бортик">4</button>
-            <button type="button" class="hs-pin" style="left:31%;top:69%" data-hs="4" aria-label="Точка 5: Ламели до 120 кг">5</button>
-            <button type="button" class="hs-pin" style="left:49%;top:80%" data-hs="5" aria-label="Точка 6: Ящики на мягких колёсах">6</button>
+        <!-- LIVE PHOTO + VIDEO STAGE -->
+        <div class="photo-studio-card">
+          <div class="photo-studio-viewport">
+            <img src="./assets/img/scenes/house_beech.webp" alt="Выбранная детская кровать" id="liveBedPhoto" class="live-bed-img" width="1376" height="768">
+            <video id="drawersVideo" class="live-bed-video" muted playsinline preload="metadata" src="./assets/img/scenes/drawers_open.mp4"></video>
+            <div class="studio-top-badges">
+              <span class="studio-badge-dark" id="liveModelBadge">Кровать-домик «Сканди» · Натуральный бук</span>
+              <span class="studio-badge-light mono" id="liveSizeBadge">180 × 90 × 168 см</span>
+            </div>
           </div>
 
-          <div class="hotspot-info-card">
-            <div class="hs-nav-pills" id="hsPills">
-              <button type="button" class="hs-pill is-active" data-hs="0">1. Углы R4</button>
-              <button type="button" class="hs-pill" data-hs="1">2. Массив бука</button>
-              <button type="button" class="hs-pill" data-hs="2">3. Лак EN 71-3</button>
-              <button type="button" class="hs-pill" data-hs="3">4. Бортик</button>
-              <button type="button" class="hs-pill" data-hs="4">5. 120 кг</button>
-              <button type="button" class="hs-pill" data-hs="5">6. Ящики</button>
+          <div class="studio-state-bar">
+            <div class="studio-state-group" id="stateViewBar" role="group" aria-label="Состояние на фото">
+              <button type="button" class="state-pill is-active" data-photo-state="default">Базовый вид (с ящиками и бортиком)</button>
+              <button type="button" class="state-pill" data-photo-state="open_drawers">Открыть ящики (анимация)</button>
+              <button type="button" class="state-pill" data-photo-state="no_drawers">Без ящиков (открытые ножки)</button>
+              <button type="button" class="state-pill" data-photo-state="no_rail">Без защитного бортика</button>
             </div>
-
-            <div class="hs-detail" id="hsDetail">
-              <div class="hs-step mono" id="hsStep">УЗЕЛ 01 / 06</div>
-              <h3 class="hs-title" id="hsTitle">Скругление всех кромок радиусом R4</h3>
-              <p class="hs-desc" id="hsDesc">Каждую деталь фрезеруем и шлифуем вручную в 3 прохода зерном до P320. Никаких острых граней, заноз или жёстких стыков.</p>
-              <div class="hs-spec mono" id="hsSpec">Стандарт: ручная финишная шлифовка P320</div>
-            </div>
+            <span class="studio-state-hint" id="statePhotoHint">Единая сцена · 5 оттенков без смещения ракурса</span>
           </div>
         </div>
-      </div>
-    </section>
 
-    <!-- W01: REAL PHOTO BEFORE / AFTER CURTAIN -->
-    <section class="section section-alt" id="before-after">
-      <div class="container">
-        <div class="section-head">
-          <span class="eyebrow">Живой интерьер</span>
-          <h2 class="section-title">Как преображается пустая детская за один день</h2>
-          <p class="section-sub">Потяните бегунок влево или вправо: та же самая комната до доставки и сразу после сборки кровати-домика.</p>
-        </div>
+        <!-- BRENDAUTO-STYLE CALCULATOR GRID -->
+        <div class="calc-grid">
+          <div class="calc-main">
+            <!-- STEP 1: Model & Size -->
+            <div class="calc-step">
+              <p class="calc-k"><span>1</span>Модель и размер спального места</p>
+              <div class="step1-rows">
+                <div>
+                  <div class="sub-label">Модель</div>
+                  <div class="model-tabs" id="calcModelTabs">
+                    <button type="button" class="tab-choice is-active" data-model="house">
+                      <strong>Кровать-домик «Сканди»</strong>
+                      <span class="mono">от 24 900 ₽</span>
+                    </button>
+                    <button type="button" class="tab-choice" data-model="classic">
+                      <strong>Классика «Нордик»</strong>
+                      <span class="mono">от 19 900 ₽</span>
+                    </button>
+                    <button type="button" class="tab-choice" data-model="bunk">
+                      <strong>Двухъярусная «Лофт»</strong>
+                      <span class="mono">от 36 900 ₽</span>
+                    </button>
+                  </div>
+                </div>
 
-        <div class="ba-wrap" id="baContainer">
-          <div class="ba-stage" id="baStage">
-            <img src="./assets/img/bed_house.webp" alt="Комната после установки детской кровати" class="ba-img ba-img-after" width="1100" height="680" loading="lazy">
-            <div class="ba-before-clip" id="baBeforeClip" style="clip-path: inset(0 50% 0 0);">
-              <img src="./assets/img/room_before.webp" alt="Пустая комната до установки мебели" class="ba-img ba-img-before" width="1100" height="680" loading="lazy">
-            </div>
-            <span class="ba-label ba-label-left">ДО · Пустая комната</span>
-            <span class="ba-label ba-label-right">ПОСЛЕ · Кровать-домик 180×90</span>
-            <div class="ba-divider" id="baDivider" style="left:50%">
-              <div class="ba-handle" aria-hidden="true">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 9l-3 3 3 3"/><path d="M16 9l3 3-3 3"/></svg>
+                <div>
+                  <div class="sub-label">Размер спального места (Д × Ш, см)</div>
+                  <div class="size-pills" id="calcSizePills">
+                    <button type="button" class="size-btn" data-size="160x80">160 × 80</button>
+                    <button type="button" class="size-btn is-active" data-size="180x90">180 × 90</button>
+                    <button type="button" class="size-btn" data-size="190x90">190 × 90 (+1 800 ₽)</button>
+                    <button type="button" class="size-btn" data-size="200x90">200 × 90 (+2 900 ₽)</button>
+                  </div>
+                </div>
               </div>
             </div>
-            <input type="range" min="4" max="96" value="50" class="ba-range" id="baRange" aria-label="Сравнение комнаты до и после">
+
+            <!-- STEP 2: Color / Finish -->
+            <div class="calc-step">
+              <p class="calc-k"><span>2</span>Оттенок и покрытие EN 71-3 <small id="calcFinishNote">Натуральный бук · включено</small></p>
+              <div class="finish-cards" id="calcFinishGrid">
+                <button type="button" class="fin-card is-active" data-finish="beech">
+                  <span class="fin-swatch" style="background:#d9b183"></span>
+                  <strong>Натуральный бук</strong>
+                  <span class="mono">Включено</span>
+                </button>
+                <button type="button" class="fin-card" data-finish="oak">
+                  <span class="fin-swatch" style="background:#a77647"></span>
+                  <strong>Тёплый дуб</strong>
+                  <span class="mono">+2 400 ₽</span>
+                </button>
+                <button type="button" class="fin-card" data-finish="milk">
+                  <span class="fin-swatch" style="background:#f3ede3;border:1px solid #cbd5e1"></span>
+                  <strong>Молочная эмаль</strong>
+                  <span class="mono">+1 900 ₽</span>
+                </button>
+                <button type="button" class="fin-card" data-finish="sage">
+                  <span class="fin-swatch" style="background:#7f9987"></span>
+                  <strong>Сканди шалфей</strong>
+                  <span class="mono">+2 200 ₽</span>
+                </button>
+                <button type="button" class="fin-card" data-finish="graphite">
+                  <span class="fin-swatch" style="background:#3d4147"></span>
+                  <strong>Графит матовый</strong>
+                  <span class="mono">+2 200 ₽</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- STEP 3: 2-Column Options Cards (Brendauto .opts / .opt) -->
+            <div class="calc-step">
+              <p class="calc-k"><span>3</span>Что добавить к кровати</p>
+              <div class="opts-grid" id="calcOptsGrid">
+                <label class="opt-card is-on" data-opt-card="drawers">
+                  <input type="checkbox" id="optDrawers" checked>
+                  <span class="opt-check" aria-hidden="true">✓</span>
+                  <span class="opt-info">
+                    <strong>2 выдвижных ящика</strong>
+                    <small>Прорезиненные колёса, не царапают пол</small>
+                  </span>
+                  <b class="opt-price mono">+5 400 ₽</b>
+                </label>
+
+                <label class="opt-card is-on" data-opt-card="rail">
+                  <input type="checkbox" id="optRail" checked>
+                  <span class="opt-check" aria-hidden="true">✓</span>
+                  <span class="opt-info">
+                    <strong>Съёмный защитный бортик</strong>
+                    <small>Высота 32 см, ставится слева или справа</small>
+                  </span>
+                  <b class="opt-price mono">+2 900 ₽</b>
+                </label>
+
+                <label class="opt-card" data-opt-card="mattress">
+                  <input type="checkbox" id="optMattress">
+                  <span class="opt-check" aria-hidden="true">✓</span>
+                  <span class="opt-info">
+                    <strong>Ортопедический матрас</strong>
+                    <small>Кокос + латекс, съёмный хлопковый чехол</small>
+                  </span>
+                  <b class="opt-price mono">+11 900 ₽</b>
+                </label>
+
+                <label class="opt-card" data-opt-card="custom_size">
+                  <input type="checkbox" id="optCustomSize">
+                  <span class="opt-check" aria-hidden="true">✓</span>
+                  <span class="opt-info">
+                    <strong>Нестандарт под вашу нишу</strong>
+                    <small>Точная подгонка длины и высоты до 1 см</small>
+                  </span>
+                  <b class="opt-price mono">+2 500 ₽</b>
+                </label>
+
+                <label class="opt-card" data-opt-card="garland">
+                  <input type="checkbox" id="optGarland">
+                  <span class="opt-check" aria-hidden="true">✓</span>
+                  <span class="opt-info">
+                    <strong>Тёплая гирлянда-ночник</strong>
+                    <small>Безопасная 5V, тёплый рассеянный свет</small>
+                  </span>
+                  <b class="opt-price mono">+1 600 ₽</b>
+                </label>
+
+                <label class="opt-card" data-opt-card="assembly">
+                  <input type="checkbox" id="optAssembly">
+                  <span class="opt-check" aria-hidden="true">✓</span>
+                  <span class="opt-info">
+                    <strong>Сборка и подъём</strong>
+                    <small>Бережный занос и монтаж за 30 минут</small>
+                  </span>
+                  <b class="opt-price mono">+3 500 ₽</b>
+                </label>
+              </div>
+            </div>
           </div>
+
+          <!-- RIGHT STICKY SUMMARY (Brendauto .sum) -->
+          <aside class="sum-card" aria-labelledby="sumTitle">
+            <p class="sum-k" id="sumTitle">Предварительно · <span id="sumModelShort">Домик 180×90</span></p>
+            <p class="sum-val"><span>от</span> <b class="mono" id="sumTotal">33 200</b> <i>₽</i></p>
+            <p class="sum-days">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+              <span>Изготовление 10–14 дней · Рассрочка <strong id="sumMonthly">5 533 ₽/мес</strong></span>
+            </p>
+
+            <ul class="sum-lines" id="sumLines"></ul>
+
+            <button type="button" class="sum-reset" id="btnResetOpts">Сбросить доп. опции</button>
+
+            <label class="sum-input-label" for="clientNote">
+              Город или размеры ниши <span>(необязательно)</span>
+              <input type="text" id="clientNote" placeholder="Например, Москва, ниша 185 см" autocomplete="off" maxlength="120">
+            </label>
+
+            <div class="draft-box">
+              <label for="requestDraft" class="draft-label">Текст заявки для Telegram</label>
+              <textarea id="requestDraft" rows="6" spellcheck="false"></textarea>
+              <div class="draft-actions">
+                <button type="button" class="btn btn-outline btn-sm" id="btnCopyDraft">Скопировать текст</button>
+              </div>
+            </div>
+
+            <a href="https://t.me/site7770" target="_blank" rel="noopener noreferrer" class="btn btn-accent btn-lg btn-full" id="btnSendTelegram">
+              Уточнить в Telegram @site7770
+            </a>
+            <p class="sum-note">Заявка сразу откроет чат с @site7770 и скопирует комплектацию в буфер. Предоплата только после согласования чертежа.</p>
+          </aside>
         </div>
       </div>
     </section>
 
-    <!-- W06: PROCESS STEPS + W09: FAQ -->
-    <section class="section" id="process">
-      <div class="container">
-        <div class="section-head">
-          <span class="eyebrow">Понятный процесс</span>
-          <h2 class="section-title">От расчёта до сборки в детской за 4 шага</h2>
+    <!-- FULL-WIDTH BEFORE / AFTER ON PIXEL-LOCKED REAL PHOTOS -->
+    <section class="sec sec-white" id="before-after">
+      <div class="wide-wrap">
+        <div class="sec-head-split">
+          <div>
+            <p class="eyebrow">Живой интерьер · До и после</p>
+            <h2 class="sec-title">Одна и та же детская до доставки и после сборки</h2>
+          </div>
+          <p class="sec-lead">Потяните бегунок влево или вправо: комната совпадает пиксель в пиксель.</p>
         </div>
 
+        <div class="ba-stage">
+          <img src="./assets/img/scenes/house_beech.webp" alt="Комната после установки кровати" class="ba-img" width="1376" height="768" loading="lazy">
+          <div class="ba-before-clip" id="baBeforeClip" style="clip-path: inset(0 50% 0 0);">
+            <img src="./assets/img/stage_room.webp" alt="Пустая комната до установки кровати" class="ba-img" width="1376" height="768" loading="lazy">
+          </div>
+          <span class="ba-tag ba-tag-left">ДО · Пустая комната</span>
+          <span class="ba-tag ba-tag-right">ПОСЛЕ · Домик 180×90 из бука</span>
+          <div class="ba-divider" id="baDivider" style="left:50%">
+            <div class="ba-handle" aria-hidden="true">↔</div>
+          </div>
+          <input type="range" min="4" max="96" value="50" class="ba-range" id="baRange" aria-label="Сравнение комнаты до и после">
+        </div>
+      </div>
+    </section>
+
+    <!-- FULL-BLEED 50/50 EDITORIAL CRAFT & SAFETY SECTION (Tylko signature, zero SVG wires) -->
+    <section class="split-banner" id="craft">
+      <div class="split-media">
+        <img src="./assets/img/craft_tylko.webp" alt="Крупный план скруглённой кромки массива бука R4" width="1376" height="768" loading="lazy">
+      </div>
+      <div class="split-body">
+        <p class="eyebrow">Сделано на совесть · Безопасность</p>
+        <h2 class="sec-title">6 инженерных деталей, за которые родители спокойны</h2>
+        <p class="sec-lead">Никакого ДСП и острых углов. Выберите любой узел, чтобы посмотреть наш стандарт качества.</p>
+
+        <div class="hs-pills" id="craftPills">
+          <button type="button" class="hs-pill is-active" data-hs="0">1. Кромки R4</button>
+          <button type="button" class="hs-pill" data-hs="1">2. Массив бука</button>
+          <button type="button" class="hs-pill" data-hs="2">3. Лак EN 71-3</button>
+          <button type="button" class="hs-pill" data-hs="3">4. Съёмный борт</button>
+          <button type="button" class="hs-pill" data-hs="4">5. Нагрузка 120 кг</button>
+          <button type="button" class="hs-pill" data-hs="5">6. Мягкие колёса</button>
+        </div>
+
+        <div class="craft-detail-box">
+          <div class="mono craft-step" id="hsStep">УЗЕЛ 01 / 06</div>
+          <h3 id="hsTitle">Скругление всех кромок радиусом R4</h3>
+          <p id="hsDesc">Каждую деталь фрезеруем и шлифуем вручную в 3 прохода зерном до P320. Никаких острых граней, заноз или жёстких стыков.</p>
+          <div class="mono craft-spec" id="hsSpec">Стандарт: ручная финишная шлифовка P320</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 STEPS -->
+    <section class="sec sec-warm" id="process">
+      <div class="wide-wrap">
+        <div class="sec-head-split">
+          <div>
+            <p class="eyebrow">Как мы работаем</p>
+            <h2 class="sec-title">От расчёта до готовой кровати за 4 шага</h2>
+          </div>
+        </div>
         <div class="steps-grid">
           <div class="step-card">
             <span class="step-num mono">01</span>
-            <h3>Выбираете параметры</h3>
-            <p>Задаёте модель, размер и опции в конфигураторе. Сразу видите ориентир цены и комплектацию.</p>
+            <h3>Выбираете вид и цену</h3>
+            <p>Смотрите реальные фото цветов и опций в конфигураторе. Цена обновляется сразу на экране.</p>
           </div>
           <div class="step-card">
             <span class="step-num mono">02</span>
-            <h3>Уточняем детали в чате</h3>
-            <p>Мастер проверяет габариты проёма, расположение лестницы или бортика и фиксирует смету.</p>
+            <h3>Согласуем в Telegram</h3>
+            <p>Отправляете готовую заявку в @site7770. Уточняем сторону бортика, нишу и точный срок.</p>
           </div>
           <div class="step-card">
             <span class="step-num mono">03</span>
-            <h3>Изготовление 10–14 дней</h3>
-            <p>Отбираем сухой массив бука, скругляем кромки, покрываем эмалью или маслом в 2 слоя.</p>
+            <h3>Столярное производство</h3>
+            <p>Делаем из сухого массива бука 8–10%, шлифуем вручную, красим безопасной эмалью в 2 слоя.</p>
           </div>
           <div class="step-card">
             <span class="step-num mono">04</span>
             <h3>Доставка и сборка</h3>
-            <p>Бережно упаковываем и отправляем по РФ. Сборка занимает 30 минут, ключ уже в комплекте.</p>
+            <p>Присылаем фотоотчёт перед отправкой. Сборка занимает 30 минут, вся фурнитура в коробке.</p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- W09: FAQ -->
-    <section class="section section-alt" id="faq">
-      <div class="container faq-container">
-        <div class="section-head">
-          <span class="eyebrow">Частые вопросы</span>
-          <h2 class="section-title">Ответы до оформления заказа</h2>
+    <!-- FAQ -->
+    <section class="sec sec-white" id="faq">
+      <div class="wide-wrap faq-wrap">
+        <div class="sec-head-split">
+          <div>
+            <p class="eyebrow">Частые вопросы</p>
+            <h2 class="sec-title">Ответы до оформления заказа</h2>
+          </div>
         </div>
 
         <div class="faq-list">
           <details class="faq-item" open>
             <summary>Можно ли сделать нестандартный размер под нишу?</summary>
-            <p>Да, мы делаем кровати по вашим миллиметрам: можем укоротить длину, изменить высоту ножек или переставить бортик на любую сторону.</p>
+            <p>Да, мы делаем кровати по вашим размерам с точностью до 1 см: укоротим длину, изменим высоту ножек или переставим лестницу на нужную сторону.</p>
           </details>
           <details class="faq-item">
-            <summary>Безопасны ли краски для малышей, которые грызут бортики?</summary>
-            <p>Используем водные эмали и твёрдые масла с европейским сертификатом EN 71-3 (допуск для детских игрушек). Покрытие не пахнет и легко протирается.</p>
+            <summary>Безопасны ли краски для малышей?</summary>
+            <p>Используем водные эмали и масла с европейским допуском EN 71-3 (как для детских игрушек). Покрытие без запаха и легко протирается влажной салфеткой.</p>
           </details>
           <details class="faq-item">
-            <summary>Выдержит ли кровать, если я лягу рядом читать сказку?</summary>
-            <p>Да. Каркас собирается на усиленный массив бука и берёзовые ламели с шагом 4 см. Проверенная статическая нагрузка до 120 кг.</p>
+            <summary>Выдержит ли кровать взрослого рядом с ребёнком?</summary>
+            <p>Да. Каркас из цельного массива бука и берёзовые ламели с частым шагом рассчитаны на статическую нагрузку до 120 кг.</p>
           </details>
           <details class="faq-item">
-            <summary>Как происходит оплата и доставка в другой город?</summary>
-            <p>Отправляем транспортной компанией в жёсткой обрешётке с фотоотчётом перед отгрузкой. В комплекте вся фурнитура и подробная инструкция.</p>
+            <summary>Как быстро доставляете в регионы?</summary>
+            <p>Изготовление занимает 10–14 дней. Отправляем по РФ в жёсткой защитной обрешётке с фотоотчётом перед отгрузкой.</p>
           </details>
         </div>
       </div>
     </section>
 
-    <!-- FINAL CTA -->
-    <section class="section">
-      <div class="container">
-        <div class="cta-banner">
-          <div class="cta-banner-copy">
-            <h2>Готовы прикинуть точную цену под вашу детскую?</h2>
-            <p>Отправьте собранную в конфигураторе комплектацию в Telegram: мастер ответит по срокам, наличию оттенка и доставке.</p>
-          </div>
-          <div class="cta-banner-actions">
-            <button type="button" class="btn btn-primary btn-lg" id="btnFooterTg">Отправить расчёт в Telegram</button>
-            <a href="#configurator" class="btn btn-ghost btn-lg">Вернуться к конфигуратору</a>
-          </div>
+    <!-- FULL-WIDTH FINAL CTA -->
+    <section class="cta-full">
+      <div class="wide-wrap cta-full-row">
+        <div>
+          <h2>Нужна точная смета под вашу детскую?</h2>
+          <p>Напишите в Telegram @site7770 или отправьте собранную комплектацию из калькулятора. Ответим с точным сроком и доставкой.</p>
+        </div>
+        <div class="cta-full-actions">
+          <a href="https://t.me/site7770" target="_blank" rel="noopener noreferrer" class="btn btn-accent btn-lg" id="btnFooterTg">Написать в @site7770</a>
+          <a href="#calc" class="btn btn-light btn-lg">Открыть конфигуратор</a>
         </div>
       </div>
     </section>
   </main>
 
   <footer class="site-footer">
-    <div class="container footer-row">
+    <div class="wide-wrap footer-row">
       <div>
         <strong data-wl-hide>ДревоДом</strong>
         <strong class="wl-only">Мастерская детских кроватей</strong>
-        <span class="footer-sep">·</span>
-        <span>Демонстрационный прототип сайта с фото- и 3D-конфигуратором</span>
+        <span class="strip-sep">·</span>
+        <span>Telegram: <a href="https://t.me/site7770" target="_blank" rel="noopener noreferrer" class="footer-link">@site7770</a></span>
       </div>
-      <a href="#top" class="footer-top-link">Наверх ↑</a>
+      <a href="#top" class="footer-link">Наверх ↑</a>
     </div>
   </footer>
 
   <div class="app-toast" id="appToast" role="status" aria-live="polite"></div>
 
-  <script type="module" src="./bed-configurator-3d.js?v=2"></script>
-  <script src="./widgets-lab.js?v=2"></script>
+  <script src="./app.js?v=3"></script>
 </body>
 </html>
