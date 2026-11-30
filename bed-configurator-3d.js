@@ -1,16 +1,31 @@
 import * as THREE from 'three';
 
 const MODELS = {
-  house: { name: 'Кровать-домик «Сканди»', basePrice: 24900, heightCm: 168 },
-  classic: { name: 'Классика «Нордик»', basePrice: 19900, heightCm: 84 },
-  bunk: { name: 'Двухъярусная «Лофт»', basePrice: 36900, heightCm: 186 },
+  house: {
+    name: 'Кровать-домик «Сканди»',
+    basePrice: 24900,
+    heightCm: 168,
+    photo: './assets/img/bed_house.webp',
+  },
+  classic: {
+    name: 'Классика «Нордик»',
+    basePrice: 19900,
+    heightCm: 84,
+    photo: './assets/img/bed_classic.webp',
+  },
+  bunk: {
+    name: 'Двухъярусная «Лофт»',
+    basePrice: 36900,
+    heightCm: 186,
+    photo: './assets/img/bed_bunk.webp',
+  },
 };
 
 const SIZES = {
-  '160x80': { len: 1.60, wid: 0.80, extra: 0, label: '160 × 80 см' },
-  '180x90': { len: 1.80, wid: 0.90, extra: 0, label: '180 × 90 см' },
-  '190x90': { len: 1.90, wid: 0.90, extra: 1800, label: '190 × 90 см' },
-  '200x90': { len: 2.00, wid: 0.90, extra: 2900, label: '200 × 90 см' },
+  '160x80': { len: 1.60, wid: 0.80, extra: 0, label: '160 × 80' },
+  '180x90': { len: 1.80, wid: 0.90, extra: 0, label: '180 × 90' },
+  '190x90': { len: 1.90, wid: 0.90, extra: 1800, label: '190 × 90' },
+  '200x90': { len: 2.00, wid: 0.90, extra: 2900, label: '200 × 90' },
 };
 
 const FINISHES = {
@@ -22,6 +37,7 @@ const FINISHES = {
 };
 
 const state = {
+  viewMode: 'photo', // 'photo' | '3d'
   model: 'house',
   size: '180x90',
   finish: 'beech',
@@ -29,7 +45,6 @@ const state = {
   drawersOpen: false,
   rail: true,
   mattress: false,
-  installment: true,
   showScale: true,
   lights: false,
 };
@@ -37,6 +52,94 @@ const state = {
 function fmt(n) {
   return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 }
+
+function calcTotal() {
+  const m = MODELS[state.model];
+  const s = SIZES[state.size];
+  const f = FINISHES[state.finish];
+  let total = m.basePrice + s.extra + f.extra;
+  if (state.drawers) total += 5400;
+  if (state.rail) total += 2900;
+  if (state.mattress) total += 11900;
+  return total;
+}
+
+function buildSpecText() {
+  const m = MODELS[state.model];
+  const s = SIZES[state.size];
+  const f = FINISHES[state.finish];
+  const opts = [];
+  if (state.drawers) opts.push('2 ящика');
+  if (state.rail) opts.push('съёмный бортик');
+  if (state.mattress) opts.push('ортопедический матрас');
+  const total = calcTotal();
+  return [
+    'Заявка с конфигуратора детских кроватей:',
+    `Модель: ${m.name}`,
+    `Размер: ${s.label} см`,
+    `Покрытие: ${f.name}`,
+    `Опции: ${opts.length ? opts.join(', ') : 'базовая комплектация'}`,
+    `Ориентир цены: ${fmt(total)} ₽`,
+  ].join('\n');
+}
+
+function updatePhotoAndUI() {
+  const m = MODELS[state.model];
+  const s = SIZES[state.size];
+  const f = FINISHES[state.finish];
+  const total = calcTotal();
+
+  const img = document.getElementById('configRealImg');
+  if (img && img.getAttribute('src') !== m.photo) {
+    img.style.opacity = '0.6';
+    img.src = m.photo;
+    img.alt = m.name;
+    setTimeout(() => { img.style.opacity = '1'; }, 120);
+  }
+
+  const dimBadge = document.getElementById('stageDimBadge');
+  if (dimBadge) dimBadge.textContent = `${s.label} × ${m.heightCm} см`;
+
+  const finLabel = document.getElementById('finishNameLabel');
+  if (finLabel) finLabel.textContent = f.name;
+
+  const dot = document.getElementById('stageFinishDot');
+  if (dot) dot.style.background = f.base;
+
+  const cap = document.getElementById('stageCaptionText');
+  if (cap) cap.textContent = `${m.name} · ${f.name}`;
+
+  const tagsEl = document.getElementById('stageOptionTags');
+  if (tagsEl) {
+    const tags = [];
+    if (state.drawers) tags.push('2 ящика');
+    if (state.rail) tags.push('Бортик');
+    if (state.mattress) tags.push('Матрас');
+    if (!tags.length) tags.push('База');
+    tagsEl.innerHTML = tags.map((t) => `<span class="mini-tag">${t}</span>`).join('');
+  }
+
+  const totalEl = document.getElementById('priceTotal');
+  if (totalEl) totalEl.textContent = `${fmt(total)} ₽`;
+
+  const monEl = document.getElementById('priceMonthly');
+  if (monEl) monEl.textContent = `${fmt(total / 6)} ₽ / мес`;
+
+  document.querySelectorAll('#modelSelector .seg-btn').forEach((b) => {
+    b.classList.toggle('is-active', b.dataset.model === state.model);
+  });
+  document.querySelectorAll('#sizeSelector .size-pill').forEach((b) => {
+    b.classList.toggle('is-active', b.dataset.size === state.size);
+  });
+  document.querySelectorAll('#finishSelector .swatch-btn').forEach((b) => {
+    b.classList.toggle('is-active', b.dataset.finish === state.finish);
+  });
+}
+
+// === THREE.JS 3D VIEW (Lazy-initialized on first switch to 3D mode) ===
+let threeInited = false;
+let rebuild3DFn = null;
+let resize3DFn = null;
 
 function makeWoodTexture(fin) {
   const c = document.createElement('canvas');
@@ -47,23 +150,16 @@ function makeWoodTexture(fin) {
   ctx.fillRect(0, 0, 512, 512);
   if (fin.wood) {
     ctx.strokeStyle = fin.grain;
-    for (let i = 0; i < 95; i++) {
+    for (let i = 0; i < 90; i++) {
       ctx.globalAlpha = 0.08 + (i % 5) * 0.03;
       ctx.lineWidth = 1 + (i % 3);
       ctx.beginPath();
-      const y0 = (i / 95) * 512;
+      const y0 = (i / 90) * 512;
       ctx.moveTo(0, y0);
       for (let x = 0; x <= 512; x += 32) {
-        const wave = Math.sin(x * 0.018 + i * 0.6) * 4.5;
-        ctx.lineTo(x, y0 + wave);
+        ctx.lineTo(x, y0 + Math.sin(x * 0.018 + i * 0.6) * 4.5);
       }
       ctx.stroke();
-    }
-  } else {
-    ctx.fillStyle = fin.grain;
-    for (let i = 0; i < 320; i++) {
-      ctx.globalAlpha = 0.04;
-      ctx.fillRect((i * 73) % 512, (i * 137) % 512, 18, 2);
     }
   }
   const tex = new THREE.CanvasTexture(c);
@@ -72,10 +168,12 @@ function makeWoodTexture(fin) {
   return tex;
 }
 
-function initConfigurator() {
+function init3D() {
+  if (threeInited) return;
   const container = document.getElementById('bed3dContainer');
   const canvas = document.getElementById('bed3dCanvas');
   if (!container || !canvas) return;
+  threeInited = true;
 
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -87,41 +185,24 @@ function initConfigurator() {
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(36, 1.4, 0.1, 40);
 
-  // Warm studio lighting
-  const hemi = new THREE.HemisphereLight(0xfff9f0, 0xd8cbb8, 1.05);
+  const hemi = new THREE.HemisphereLight(0xfff9f0, 0xd8cbb8, 1.1);
   scene.add(hemi);
+  const key = new THREE.DirectionalLight(0xfff4e4, 1.45);
+  key.position.set(3.2, 4.8, 3.6);
+  key.castShadow = true;
+  key.shadow.mapSize.set(1024, 1024);
+  scene.add(key);
+  const rim = new THREE.DirectionalLight(0xcbe0ff, 0.5);
+  rim.position.set(-3.0, 2.5, -2.8);
+  scene.add(rim);
 
-  const keyLight = new THREE.DirectionalLight(0xfff4e4, 1.45);
-  keyLight.position.set(3.2, 4.8, 3.6);
-  keyLight.castShadow = true;
-  keyLight.shadow.mapSize.set(1024, 1024);
-  keyLight.shadow.camera.near = 0.5;
-  keyLight.shadow.camera.far = 14;
-  keyLight.shadow.camera.left = -2.4;
-  keyLight.shadow.camera.right = 2.4;
-  keyLight.shadow.camera.top = 2.4;
-  keyLight.shadow.camera.bottom = -2.4;
-  keyLight.shadow.bias = -0.0005;
-  scene.add(keyLight);
-
-  const rimLight = new THREE.DirectionalLight(0xcbe0ff, 0.45);
-  rimLight.position.set(-3.0, 2.5, -2.8);
-  scene.add(rimLight);
-
-  // Soft studio shadow floor + rug
-  const floorMat = new THREE.ShadowMaterial({ opacity: 0.17 });
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(10, 10), floorMat);
+  const floor = new THREE.Mesh(
+    new THREE.PlaneGeometry(10, 10),
+    new THREE.ShadowMaterial({ opacity: 0.16 })
+  );
   floor.rotation.x = -Math.PI / 2;
   floor.receiveShadow = true;
   scene.add(floor);
-
-  const rug = new THREE.Mesh(
-    new THREE.CylinderGeometry(1.55, 1.55, 0.014, 48),
-    new THREE.MeshStandardMaterial({ color: 0xe6dfd3, roughness: 0.94 })
-  );
-  rug.position.y = 0.007;
-  rug.receiveShadow = true;
-  scene.add(rug);
 
   const bedGroup = new THREE.Group();
   scene.add(bedGroup);
@@ -129,479 +210,281 @@ function initConfigurator() {
   const scaleGroup = new THREE.Group();
   scene.add(scaleGroup);
 
-  let drawerGroups = [];
-  let drawerSlide = 0;
-  let fairyBulbs = [];
-  let fairyLight = null;
-  const textureCache = {};
-
-  function getWoodMat() {
-    const fin = FINISHES[state.finish];
-    if (!textureCache[state.finish]) textureCache[state.finish] = makeWoodTexture(fin);
-    return new THREE.MeshStandardMaterial({
-      map: textureCache[state.finish],
-      roughness: fin.rough,
-      metalness: 0.03,
-    });
+  const drawerMeshes = [];
+  const texCache = {};
+  function getWoodMat(keyName) {
+    const fin = FINISHES[keyName];
+    if (!texCache[keyName]) texCache[keyName] = makeWoodTexture(fin);
+    return new THREE.MeshStandardMaterial({ map: texCache[keyName], roughness: fin.rough, metalness: 0.03 });
   }
 
-  function addBox(parent, w, h, d, x, y, z, mat, cast = true) {
-    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
-    m.position.set(x, y, z);
-    m.castShadow = cast;
-    m.receiveShadow = true;
-    parent.add(m);
-    return m;
+  function addBox(parent, w, h, d, x, y, z, mat) {
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+    mesh.position.set(x, y, z);
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    parent.add(mesh);
+    return mesh;
   }
 
   function clearGroup(g) {
     while (g.children.length) {
-      const ch = g.children[0];
-      g.remove(ch);
+      const ch = g.children.pop();
       if (ch.geometry) ch.geometry.dispose();
     }
   }
 
-  function buildBed() {
+  function rebuild3D() {
     clearGroup(bedGroup);
     clearGroup(scaleGroup);
-    drawerGroups = [];
-    fairyBulbs = [];
+    drawerMeshes.length = 0;
 
-    const sz = SIZES[state.size];
-    const L = sz.len;
-    const W = sz.wid;
+    const s = SIZES[state.size];
+    const L = s.len;
+    const W = s.wid;
     const post = 0.055;
-    const frameY = 0.30;
-    const railH = 0.14;
-    const woodMat = getWoodMat();
-    const slatMat = new THREE.MeshStandardMaterial({ color: 0xe8d5b7, roughness: 0.72 });
-    const mattressMat = new THREE.MeshStandardMaterial({ color: 0xfaf7f2, roughness: 0.85 });
-    const blanketMat = new THREE.MeshStandardMaterial({ color: 0xc86b3c, roughness: 0.88 });
-    const pillowMat = new THREE.MeshStandardMaterial({ color: 0x6f8c79, roughness: 0.85 });
-    const handleMat = new THREE.MeshStandardMaterial({ color: 0x3b3530, roughness: 0.4, metalness: 0.25 });
+    const matWood = getWoodMat(state.finish);
+    const matMattress = new THREE.MeshStandardMaterial({ color: 0xfbf8f3, roughness: 0.85 });
+    const matPillow = new THREE.MeshStandardMaterial({ color: 0x7f9987, roughness: 0.88 });
+    const matThrow = new THREE.MeshStandardMaterial({ color: 0xe86c3a, roughness: 0.9 });
 
-    const isBunk = state.model === 'bunk';
-    const isHouse = state.model === 'house';
-    const postH = isBunk ? 1.82 : (isHouse ? 1.24 : 0.78);
+    const baseY = state.drawers ? 0.28 : 0.18;
+    // Frame rails
+    addBox(bedGroup, L, 0.12, 0.04, 0, baseY, W / 2, matWood);
+    addBox(bedGroup, L, 0.12, 0.04, 0, baseY, -W / 2, matWood);
+    addBox(bedGroup, 0.04, 0.12, W, -L / 2, baseY, 0, matWood);
+    addBox(bedGroup, 0.04, 0.12, W, L / 2, baseY, 0, matWood);
 
-    // 4 Corner posts
-    const xs = [-L / 2, L / 2];
-    const zs = [-W / 2, W / 2];
-    xs.forEach((px) => {
-      zs.forEach((pz) => {
-        const h = (!isHouse && !isBunk && px > 0) ? 0.56 : postH;
-        addBox(bedGroup, post, h, post, px, h / 2, pz, woodMat);
-      });
+    // Legs / Posts
+    const postH = state.model === 'house' ? 1.15 : state.model === 'bunk' ? 1.75 : 0.72;
+    [[-L / 2, -W / 2], [L / 2, -W / 2], [-L / 2, W / 2], [L / 2, W / 2]].forEach(([px, pz]) => {
+      addBox(bedGroup, post, postH, post, px, postH / 2, pz, matWood);
     });
 
-    // Lower bed frame rails
-    addBox(bedGroup, L + post, railH, 0.032, 0, frameY, -W / 2, woodMat);
-    addBox(bedGroup, L + post, railH, 0.032, 0, frameY, W / 2, woodMat);
-    addBox(bedGroup, 0.032, railH, W, -L / 2, frameY, 0, woodMat);
-    addBox(bedGroup, 0.032, railH, W, L / 2, frameY, 0, woodMat);
-
-    // Orthopedic slats (visible if no mattress)
-    const slatCount = 11;
-    for (let i = 0; i < slatCount; i++) {
-      const sx = -L / 2 + 0.08 + (i / (slatCount - 1)) * (L - 0.16);
-      addBox(bedGroup, 0.055, 0.016, W - 0.04, sx, frameY + 0.01, 0, slatMat, false);
-    }
-
-    // Back headboard & side slats
-    addBox(bedGroup, L, 0.04, 0.028, 0, frameY + 0.34, -W / 2, woodMat);
-    addBox(bedGroup, 0.028, 0.04, W, -L / 2, frameY + 0.34, 0, woodMat);
-    addBox(bedGroup, 0.028, 0.04, W, L / 2, frameY + 0.34, 0, woodMat);
-    const backSpindles = 8;
-    for (let i = 1; i < backSpindles; i++) {
-      const bx = -L / 2 + (i / backSpindles) * L;
-      addBox(bedGroup, 0.024, 0.28, 0.02, bx, frameY + 0.20, -W / 2, woodMat);
-    }
-
-    // Removable front safety rail
-    if (state.rail) {
-      const rLen = L * 0.58;
-      const rx = -L / 2 + rLen / 2 + 0.02;
-      addBox(bedGroup, rLen, 0.036, 0.026, rx, frameY + 0.33, W / 2, woodMat);
-      for (let i = 0; i < 5; i++) {
-        const sx = -L / 2 + 0.09 + (i / 4) * (rLen - 0.12);
-        addBox(bedGroup, 0.022, 0.26, 0.02, sx, frameY + 0.19, W / 2, woodMat);
-      }
-    }
-
-    // Mattress + pillow + cozy throw blanket (always show sleek mattress on bunk/house or fuller when checked)
-    const mH = state.mattress ? 0.15 : 0.09;
-    addBox(bedGroup, L - 0.05, mH, W - 0.05, 0, frameY + 0.02 + mH / 2, 0, mattressMat);
-    // Pillow
-    const pil = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.10, W * 0.56), pillowMat);
-    pil.position.set(-L / 2 + 0.24, frameY + mH + 0.07, 0);
-    pil.rotation.z = -0.14;
-    pil.castShadow = true;
-    bedGroup.add(pil);
-    // Throw blanket
-    addBox(bedGroup, L * 0.44, mH + 0.018, W - 0.02, L * 0.23, frameY + 0.024 + mH / 2, 0, blanketMat);
-
-    // 2 Sliding Drawers under bed
-    if (state.drawers) {
-      const dw = (L - 0.12) / 2 - 0.015;
-      const dh = 0.19;
-      const dd = W - 0.08;
-      [-1, 1].forEach((side) => {
-        const dg = new THREE.Group();
-        dg.position.set(side * (dw / 2 + 0.012), dh / 2 + 0.025, 0);
-        dg.userData.isDrawer = true;
-        addBox(dg, dw, dh, dd, 0, 0, 0, woodMat);
-        // Front face panel slightly proud
-        addBox(dg, dw + 0.01, dh + 0.01, 0.022, 0, 0, dd / 2 + 0.008, woodMat);
-        // Recessed cut-out handle
-        addBox(dg, 0.14, 0.026, 0.018, 0, 0.03, dd / 2 + 0.022, handleMat, false);
-        bedGroup.add(dg);
-        drawerGroups.push(dg);
+    // House roof
+    if (state.model === 'house') {
+      const peakH = 1.66;
+      const rafterLen = Math.hypot(W / 2, peakH - postH);
+      const ang = Math.atan2(peakH - postH, W / 2);
+      [-L / 2, L / 2].forEach((px) => {
+        const r1 = addBox(bedGroup, post, post, rafterLen, px, (postH + peakH) / 2, -W / 4, matWood);
+        r1.rotation.x = -ang;
+        const r2 = addBox(bedGroup, post, post, rafterLen, px, (postH + peakH) / 2, W / 4, matWood);
+        r2.rotation.x = ang;
       });
-    }
+      addBox(bedGroup, L + post, post, post, 0, peakH, 0, matWood);
+      addBox(bedGroup, L, post * 0.8, post * 0.8, 0, postH, -W / 2, matWood);
+      addBox(bedGroup, L, post * 0.8, post * 0.8, 0, postH, W / 2, matWood);
 
-    // House roof structure
-    if (isHouse) {
-      const ridgeY = 1.66;
-      const eaveY = postH;
-      // Top horizontal beams along length
-      addBox(bedGroup, L + post, 0.045, 0.045, 0, eaveY, -W / 2, woodMat);
-      addBox(bedGroup, L + post, 0.045, 0.045, 0, eaveY, W / 2, woodMat);
-      // Ridge beam
-      addBox(bedGroup, L + post, 0.048, 0.048, 0, ridgeY, 0, woodMat);
-      // 4 Sloped rafters
-      const dy = ridgeY - eaveY;
-      const dz = W / 2;
-      const rafterLen = Math.hypot(dy, dz) + 0.04;
-      const angle = Math.atan2(dy, dz);
-      xs.forEach((px) => {
-        [-1, 1].forEach((s) => {
-          const raf = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.045, rafterLen), woodMat);
-          raf.position.set(px, eaveY + dy / 2, s * dz / 2);
-          raf.rotation.x = s * angle;
-          raf.castShadow = true;
-          bedGroup.add(raf);
-        });
-      });
-
-      // Warm fairy lights along ridge & front eave
       if (state.lights) {
-        const bulbMat = new THREE.MeshBasicMaterial({ color: 0xffdf99 });
+        const bulbMat = new THREE.MeshStandardMaterial({ color: 0xffe4a0, emissive: 0xffb347, emissiveIntensity: 2.2 });
         for (let i = 0; i < 9; i++) {
-          const lx = -L / 2 + 0.08 + (i / 8) * (L - 0.16);
-          const sag = Math.sin((i / 8) * Math.PI) * 0.06;
-          const b = new THREE.Mesh(new THREE.SphereGeometry(0.022, 12, 12), bulbMat);
-          b.position.set(lx, eaveY - 0.04 - sag, W / 2 + 0.03);
-          bedGroup.add(b);
-          fairyBulbs.push(b);
+          const t = i / 8;
+          const bx = -L / 2 + t * L;
+          const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.022, 10, 10), bulbMat);
+          bulb.position.set(bx, peakH - 0.06 - Math.sin(t * Math.PI) * 0.06, 0.02);
+          bedGroup.add(bulb);
         }
-        fairyLight = new THREE.PointLight(0xffcb74, 1.35, 3.2);
-        fairyLight.position.set(0, eaveY - 0.12, W / 2 + 0.15);
-        bedGroup.add(fairyLight);
       }
     }
 
-    // Bunk bed upper tier + ladder
-    if (isBunk) {
-      const topY = 1.28;
-      addBox(bedGroup, L + post, railH, 0.032, 0, topY, -W / 2, woodMat);
-      addBox(bedGroup, L + post, railH, 0.032, 0, topY, W / 2, woodMat);
-      addBox(bedGroup, 0.032, railH, W, -L / 2, topY, 0, woodMat);
-      addBox(bedGroup, 0.032, railH, W, L / 2, topY, 0, woodMat);
-      // Top safety rails all around (with gap for ladder)
-      addBox(bedGroup, L, 0.04, 0.028, 0, topY + 0.34, -W / 2, woodMat);
-      addBox(bedGroup, L - 0.44, 0.04, 0.028, -0.22, topY + 0.34, W / 2, woodMat);
-      addBox(bedGroup, L - 0.44, 0.03, 0.024, -0.22, topY + 0.20, W / 2, woodMat);
-      // Upper mattress + pillow
-      addBox(bedGroup, L - 0.05, 0.10, W - 0.05, 0, topY + 0.06, 0, mattressMat);
-      addBox(bedGroup, L * 0.40, 0.115, W - 0.02, L * 0.22, topY + 0.064, 0, new THREE.MeshStandardMaterial({ color: 0x5c7c67, roughness: 0.86 }));
-      // Ladder on front-right
-      const ladX = L / 2 - 0.22;
-      addBox(bedGroup, 0.035, topY + 0.22, 0.045, ladX - 0.17, (topY + 0.22) / 2, W / 2 + 0.04, woodMat);
-      addBox(bedGroup, 0.035, topY + 0.22, 0.045, ladX + 0.17, (topY + 0.22) / 2, W / 2 + 0.04, woodMat);
-      for (let s = 0; s < 5; s++) {
-        addBox(bedGroup, 0.34, 0.028, 0.05, ladX, 0.24 + s * 0.26, W / 2 + 0.04, woodMat);
-      }
-      if (state.lights) {
-        const bulbMat = new THREE.MeshBasicMaterial({ color: 0xffdf99 });
-        for (let i = 0; i < 7; i++) {
-          const lx = -L / 2 + 0.12 + (i / 6) * (L - 0.24);
-          const b = new THREE.Mesh(new THREE.SphereGeometry(0.02, 10, 10), bulbMat);
-          b.position.set(lx, topY - 0.08, W / 2 - 0.02);
-          bedGroup.add(b);
-          fairyBulbs.push(b);
-        }
-        fairyLight = new THREE.PointLight(0xffcb74, 1.15, 2.8);
-        fairyLight.position.set(0, topY - 0.25, 0.1);
-        bedGroup.add(fairyLight);
+    // Bunk second tier + ladder
+    if (state.model === 'bunk') {
+      const topY = 1.24;
+      addBox(bedGroup, L, 0.12, 0.04, 0, topY, W / 2, matWood);
+      addBox(bedGroup, L, 0.12, 0.04, 0, topY, -W / 2, matWood);
+      addBox(bedGroup, L - 0.06, 0.14, W - 0.06, 0, topY + 0.11, 0, matMattress);
+      addBox(bedGroup, L, 0.22, 0.03, 0, topY + 0.28, -W / 2, matWood);
+      addBox(bedGroup, L * 0.68, 0.22, 0.03, -L * 0.16, topY + 0.28, W / 2, matWood);
+      const ladX = L * 0.34;
+      addBox(bedGroup, 0.04, 1.42, 0.04, ladX - 0.16, 0.71, W / 2 + 0.04, matWood);
+      addBox(bedGroup, 0.04, 1.42, 0.04, ladX + 0.16, 0.71, W / 2 + 0.04, matWood);
+      for (let i = 0; i < 4; i++) {
+        addBox(bedGroup, 0.32, 0.035, 0.05, ladX, 0.32 + i * 0.3, W / 2 + 0.04, matWood);
       }
     }
 
-    // Architectural cm dimension lines + child height scale figure (115 cm)
+    // Mattress + pillow + throw
+    addBox(bedGroup, L - 0.06, 0.15, W - 0.06, 0, baseY + 0.12, 0, matMattress);
+    addBox(bedGroup, 0.34, 0.09, W * 0.62, -L / 2 + 0.24, baseY + 0.23, 0, matPillow);
+    addBox(bedGroup, 0.56, 0.04, W - 0.04, L / 2 - 0.36, baseY + 0.21, 0, matThrow);
+
+    // Safety rail
+    if (state.rail) {
+      addBox(bedGroup, L * 0.55, 0.045, 0.035, -L * 0.18, baseY + 0.32, W / 2, matWood);
+      for (let i = 0; i < 4; i++) {
+        addBox(bedGroup, 0.03, 0.24, 0.03, -L * 0.42 + i * (L * 0.16), baseY + 0.2, W / 2, matWood);
+      }
+    }
+
+    // Drawers
+    if (state.drawers) {
+      const dw = (L - 0.14) / 2;
+      [-dw / 2 - 0.02, dw / 2 + 0.02].forEach((dx) => {
+        const g = new THREE.Group();
+        addBox(g, dw, 0.19, W * 0.85, dx, 0.11, 0, matWood);
+        bedGroup.add(g);
+        drawerMeshes.push(g);
+      });
+    }
+
+    // Child scale silhouette (115 cm)
     if (state.showScale) {
-      const lineMat = new THREE.LineBasicMaterial({ color: 0xc86b3c, transparent: true, opacity: 0.72 });
-      const makeDimLine = (p1, p2) => {
-        const g = new THREE.BufferGeometry().setFromPoints([p1, p2]);
-        scaleGroup.add(new THREE.Line(g, lineMat));
-      };
-      // Length line in front
-      makeDimLine(new THREE.Vector3(-L / 2, 0.02, W / 2 + 0.24), new THREE.Vector3(L / 2, 0.02, W / 2 + 0.24));
-      // Width line on right
-      makeDimLine(new THREE.Vector3(L / 2 + 0.24, 0.02, -W / 2), new THREE.Vector3(L / 2 + 0.24, 0.02, W / 2));
-
-      // Minimalist child silhouette (115 cm tall) standing beside bed for real scale intuition
-      const silMat = new THREE.MeshStandardMaterial({ color: 0x8b8175, transparent: true, opacity: 0.34, roughness: 0.9 });
-      const child = new THREE.Group();
-      child.position.set(-L / 2 - 0.36, 0, 0.05);
-      const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.11, 0.56, 8, 16), silMat);
-      body.position.y = 0.44;
-      const head = new THREE.Mesh(new THREE.SphereGeometry(0.105, 16, 16), silMat);
-      head.position.y = 0.96;
-      child.add(body, head);
-      scaleGroup.add(child);
+      const sMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.7, transparent: true, opacity: 0.35 });
+      const body = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.14, 0.86, 16), sMat);
+      body.position.set(-L / 2 - 0.45, 0.43, 0);
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.115, 16, 16), sMat);
+      head.position.set(-L / 2 - 0.45, 1.02, 0);
+      scaleGroup.add(body, head);
     }
-
-    updateUI();
   }
 
-  function calcTotal() {
-    const m = MODELS[state.model];
-    const sz = SIZES[state.size];
-    const f = FINISHES[state.finish];
-    let total = m.basePrice + sz.extra + f.extra;
-    if (state.drawers) total += 5400;
-    if (state.rail) total += 2600;
-    if (state.mattress) total += 8900;
-    if (state.lights) total += 1500;
-    return total;
-  }
+  rebuild3DFn = rebuild3D;
+  rebuild3D();
 
-  function buildDraftText() {
-    const m = MODELS[state.model];
-    const sz = SIZES[state.size];
-    const f = FINISHES[state.finish];
-    const total = calcTotal();
-    const opts = [];
-    if (state.drawers) opts.push('2 выкатных ящика на доводчиках');
-    if (state.rail) opts.push('съёмный защитный бортик');
-    if (state.mattress) opts.push('ортопедический матрас 14 см');
-    if (state.lights) opts.push('ночник-гирлянда');
-    return [
-      'Здравствуйте! Собрал(а) детскую кровать в 3D-конструкторе:',
-      `- Модель: ${m.name}`,
-      `- Спальное место: ${sz.label}`,
-      `- Порода и цвет: ${f.name}`,
-      `- Опции: ${opts.length ? opts.join(', ') : 'базовая комплектация'}`,
-      `- Ориентир цены: ${fmt(total)} ₽`,
-      'Подскажите ближайшую дату изготовления и доставки?',
-    ].join('\n');
-  }
+  // Orbit camera
+  let yaw = 0.62, pitch = 0.34, dist = 3.55;
+  let dragging = false, lx = 0, ly = 0;
 
-  function updateUI() {
-    const m = MODELS[state.model];
-    const sz = SIZES[state.size];
-    const f = FINISHES[state.finish];
-    const total = calcTotal();
-    const monthly = Math.round(total / 6);
-
-    document.getElementById('valSize').textContent = sz.label;
-    document.getElementById('valFinish').textContent = f.name;
-    document.getElementById('specWood').textContent = f.name;
-    document.getElementById('specSize').textContent = `Спальное место ${sz.label}`;
-    document.getElementById('dimLenBadge').textContent = `Длина ${Math.round(sz.len * 100 + 8)} см`;
-    document.getElementById('dimWidBadge').textContent = `Ширина ${Math.round(sz.wid * 100 + 8)} см`;
-    document.getElementById('dimHeiBadge').textContent = `Высота ${m.heightCm} см`;
-    document.getElementById('cfgDimOverlay').classList.toggle('is-hidden', !state.showScale);
-
-    document.getElementById('cfgTotalPrice').textContent = `${fmt(total)} ₽`;
-    document.getElementById('cfgMonthlyPrice').textContent = state.installment
-      ? `≈ ${fmt(monthly)} ₽ / мес (рассрочка 0%) · срок 7-10 дней`
-      : 'Оплата по факту готовности · срок 7-10 дней';
-
-    document.getElementById('dockModel').textContent = `${m.name.split(' ')[0]} · ${sz.label}`;
-    document.getElementById('dockPrice').textContent = `${fmt(total)} ₽`;
-
-    const draft = buildDraftText();
-    const isWl = document.body.classList.contains('is-wl');
-    const tgUrl = isWl
-      ? `https://t.me/share/url?url=${encodeURIComponent(location.href)}&text=${encodeURIComponent(draft)}`
-      : `https://t.me/Site7770?text=${encodeURIComponent(draft)}`;
-    document.getElementById('cfgTgBtn').href = tgUrl;
-    document.getElementById('dockTgBtn').href = tgUrl;
-    window.CURRENT_BED_DRAFT = draft;
-    window.CURRENT_BED_TOTAL = total;
-
-    const btnDrw = document.getElementById('btnToggleDrawers');
-    btnDrw.disabled = !state.drawers;
-    btnDrw.style.opacity = state.drawers ? '1' : '0.45';
-    btnDrw.textContent = state.drawersOpen ? 'Закрыть ящики' : 'Открыть ящики';
-    btnDrw.classList.toggle('is-on', state.drawersOpen);
-
-    // Sync active buttons
-    document.querySelectorAll('#cfgModelTabs [data-model]').forEach((b) => b.classList.toggle('is-on', b.dataset.model === state.model));
-    document.querySelectorAll('#cfgSizes [data-size]').forEach((b) => b.classList.toggle('is-on', b.dataset.size === state.size));
-    document.querySelectorAll('#cfgFinishes [data-finish]').forEach((b) => b.classList.toggle('is-on', b.dataset.finish === state.finish));
-    document.getElementById('chkDrawers').checked = state.drawers;
-    document.getElementById('chkRail').checked = state.rail;
-    document.getElementById('chkMattress').checked = state.mattress;
-    document.getElementById('btnToggleLights').classList.toggle('is-on', state.lights);
-  }
-
-  // Orbit camera controls (smooth damping, drag-rotate)
-  let theta = 0.62;
-  let phi = 1.12;
-  let targetTheta = 0.62;
-  let targetPhi = 1.12;
-  let radius = 3.45;
-  let dragging = false;
-  let dragDist = 0;
-  let lastX = 0;
-  let lastY = 0;
-  let autoSpin = true;
-
-  const raycaster = new THREE.Raycaster();
-  const pointer = new THREE.Vector2();
-
-  container.addEventListener('pointerdown', (e) => {
-    dragging = true;
-    autoSpin = false;
-    dragDist = 0;
-    lastX = e.clientX;
-    lastY = e.clientY;
-    container.setPointerCapture(e.pointerId);
+  canvas.addEventListener('pointerdown', (e) => {
+    dragging = true; lx = e.clientX; ly = e.clientY;
+    canvas.setPointerCapture?.(e.pointerId);
   });
-  container.addEventListener('pointermove', (e) => {
+  window.addEventListener('pointermove', (e) => {
     if (!dragging) return;
-    const dx = e.clientX - lastX;
-    const dy = e.clientY - lastY;
-    dragDist += Math.hypot(dx, dy);
-    lastX = e.clientX;
-    lastY = e.clientY;
-    targetTheta -= dx * 0.009;
-    targetPhi = Math.max(0.55, Math.min(1.42, targetPhi - dy * 0.006));
+    yaw -= (e.clientX - lx) * 0.008;
+    pitch = Math.max(0.12, Math.min(1.1, pitch + (e.clientY - ly) * 0.006));
+    lx = e.clientX; ly = e.clientY;
   });
-  container.addEventListener('pointerup', (e) => {
-    if (!dragging) return;
-    dragging = false;
-    // Click on drawers to open/close
-    if (dragDist < 8 && state.drawers) {
-      const r = canvas.getBoundingClientRect();
-      pointer.x = ((e.clientX - r.left) / r.width) * 2 - 1;
-      pointer.y = -((e.clientY - r.top) / r.height) * 2 + 1;
-      raycaster.setFromCamera(pointer, camera);
-      const hits = raycaster.intersectObjects(drawerGroups, true);
-      if (hits.length) {
-        state.drawersOpen = !state.drawersOpen;
-        updateUI();
-        window.showToast?.(state.drawersOpen ? 'Ящики выдвинуты · тихие доводчики' : 'Ящики закрыты');
-      }
-    }
-  });
-
-  // UI Listeners
-  document.getElementById('cfgModelTabs').addEventListener('click', (e) => {
-    const b = e.target.closest('[data-model]');
-    if (!b) return;
-    state.model = b.dataset.model;
-    buildBed();
-  });
-  document.getElementById('cfgSizes').addEventListener('click', (e) => {
-    const b = e.target.closest('[data-size]');
-    if (!b) return;
-    state.size = b.dataset.size;
-    buildBed();
-  });
-  document.getElementById('cfgFinishes').addEventListener('click', (e) => {
-    const b = e.target.closest('[data-finish]');
-    if (!b) return;
-    state.finish = b.dataset.finish;
-    buildBed();
-  });
-  document.getElementById('chkDrawers').addEventListener('change', (e) => {
-    state.drawers = e.target.checked;
-    if (!state.drawers) state.drawersOpen = false;
-    buildBed();
-  });
-  document.getElementById('chkRail').addEventListener('change', (e) => { state.rail = e.target.checked; buildBed(); });
-  document.getElementById('chkMattress').addEventListener('change', (e) => { state.mattress = e.target.checked; buildBed(); });
-  document.getElementById('chkInstallment').addEventListener('change', (e) => { state.installment = e.target.checked; updateUI(); });
-
-  document.getElementById('btnToggleDrawers').addEventListener('click', () => {
-    if (!state.drawers) return;
-    state.drawersOpen = !state.drawersOpen;
-    updateUI();
-  });
-  document.getElementById('btnToggleScale').addEventListener('click', (e) => {
-    state.showScale = !state.showScale;
-    e.currentTarget.classList.toggle('is-on', state.showScale);
-    buildBed();
-  });
-  document.getElementById('btnToggleLights').addEventListener('click', () => {
-    state.lights = !state.lights;
-    buildBed();
-  });
-  document.getElementById('btnResetCam').addEventListener('click', () => {
-    targetTheta = 0.62;
-    targetPhi = 1.12;
-    autoSpin = true;
-  });
-  document.getElementById('cfgCopyBtn').addEventListener('click', () => {
-    window.copyToClipboard?.(buildDraftText(), 'Параметры 3D-сборки скопированы');
-  });
-
-  // Expose API so Quiz, W11, and W06 Wheel can load presets directly into 3D
-  window.applyBedPreset = (preset, scrollTo3d = true) => {
-    Object.assign(state, preset);
-    autoSpin = false;
-    targetTheta = 0.58;
-    targetPhi = 1.10;
-    buildBed();
-    if (scrollTo3d) {
-      document.getElementById('configurator')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-    window.showToast?.(`Загружена сборка: ${MODELS[state.model].name}`);
-  };
+  window.addEventListener('pointerup', () => { dragging = false; });
+  canvas.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    dist = Math.max(2.3, Math.min(5.2, dist + e.deltaY * 0.002));
+  }, { passive: false });
 
   function resize() {
-    const w = container.clientWidth;
-    const h = container.clientHeight;
-    if (!w || !h) return;
+    const w = container.clientWidth || 640;
+    const h = container.clientHeight || 460;
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
-    radius = w < 520 ? 4.15 : 3.45;
     camera.updateProjectionMatrix();
   }
-  const ro = new ResizeObserver(resize);
-  ro.observe(container);
+  resize3DFn = resize;
   resize();
-  buildBed();
+  window.addEventListener('resize', resize);
 
-  const targetY = 0.72;
-  function animate(t) {
-    requestAnimationFrame(animate);
-    if (autoSpin) targetTheta += 0.0022;
-    theta += (targetTheta - theta) * 0.09;
-    phi += (targetPhi - phi) * 0.09;
+  function tick() {
+    requestAnimationFrame(tick);
+    if (state.viewMode !== '3d') return;
+    if (!dragging) yaw += 0.0018;
+    const targetZ = state.drawersOpen ? 0.38 : 0;
+    drawerMeshes.forEach((d) => { d.position.z += (targetZ - d.position.z) * 0.1; });
     camera.position.set(
-      radius * Math.sin(phi) * Math.sin(theta),
-      targetY + radius * Math.cos(phi),
-      radius * Math.sin(phi) * Math.cos(theta)
+      Math.sin(yaw) * Math.cos(pitch) * dist,
+      0.7 + Math.sin(pitch) * dist,
+      Math.cos(yaw) * Math.cos(pitch) * dist
     );
-    camera.lookAt(0, targetY, 0);
-
-    // Smooth drawer slide animation
-    const wantSlide = state.drawersOpen ? 0.34 : 0;
-    drawerSlide += (wantSlide - drawerSlide) * 0.14;
-    drawerGroups.forEach((dg) => { dg.position.z = drawerSlide; });
-
-    // Subtle warm pulse on fairy lights
-    if (fairyLight) {
-      fairyLight.intensity = 1.2 + Math.sin(t * 0.003) * 0.18;
-    }
-
+    camera.lookAt(0, 0.65, 0);
     renderer.render(scene, camera);
   }
-  requestAnimationFrame(animate);
+  tick();
 }
 
-initConfigurator();
+function setViewMode(mode) {
+  state.viewMode = mode;
+  const photoStage = document.getElementById('photoStage');
+  const canvasStage = document.getElementById('bed3dContainer');
+  const btnPhoto = document.getElementById('btnViewPhoto');
+  const btn3D = document.getElementById('btnView3D');
+
+  const is3D = mode === '3d';
+  photoStage?.classList.toggle('is-active', !is3D);
+  canvasStage?.classList.toggle('is-active', is3D);
+  canvasStage?.setAttribute('aria-hidden', String(!is3D));
+  btnPhoto?.classList.toggle('is-active', !is3D);
+  btn3D?.classList.toggle('is-active', is3D);
+  btnPhoto?.setAttribute('aria-selected', String(!is3D));
+  btn3D?.setAttribute('aria-selected', String(is3D));
+
+  if (is3D) {
+    init3D();
+    setTimeout(() => { resize3DFn?.(); rebuild3DFn?.(); }, 30);
+  }
+}
+
+// Wire controls
+document.getElementById('btnViewPhoto')?.addEventListener('click', () => setViewMode('photo'));
+document.getElementById('btnView3D')?.addEventListener('click', () => setViewMode('3d'));
+
+document.querySelectorAll('#modelSelector .seg-btn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    state.model = btn.dataset.model;
+    updatePhotoAndUI();
+    rebuild3DFn?.();
+  });
+});
+
+document.querySelectorAll('#sizeSelector .size-pill').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    state.size = btn.dataset.size;
+    updatePhotoAndUI();
+    rebuild3DFn?.();
+  });
+});
+
+document.querySelectorAll('#finishSelector .swatch-btn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    state.finish = btn.dataset.finish;
+    updatePhotoAndUI();
+    rebuild3DFn?.();
+  });
+});
+
+document.getElementById('optDrawers')?.addEventListener('change', (e) => {
+  state.drawers = e.target.checked;
+  updatePhotoAndUI();
+  rebuild3DFn?.();
+});
+document.getElementById('optRail')?.addEventListener('change', (e) => {
+  state.rail = e.target.checked;
+  updatePhotoAndUI();
+  rebuild3DFn?.();
+});
+document.getElementById('optMattress')?.addEventListener('change', (e) => {
+  state.mattress = e.target.checked;
+  updatePhotoAndUI();
+});
+
+document.getElementById('btnToggleDrawers')?.addEventListener('click', (e) => {
+  state.drawersOpen = !state.drawersOpen;
+  e.currentTarget.classList.toggle('is-active', state.drawersOpen);
+});
+document.getElementById('btnToggleScale')?.addEventListener('click', (e) => {
+  state.showScale = !state.showScale;
+  e.currentTarget.classList.toggle('is-active', state.showScale);
+  rebuild3DFn?.();
+});
+document.getElementById('btnToggleLights')?.addEventListener('click', (e) => {
+  state.lights = !state.lights;
+  e.currentTarget.classList.toggle('is-active', state.lights);
+  rebuild3DFn?.();
+});
+
+document.getElementById('btnCopySpec')?.addEventListener('click', () => {
+  window.copyToClipboard?.(buildSpecText(), 'Комплектация скопирована');
+});
+document.getElementById('btnSendTg')?.addEventListener('click', () => {
+  const txt = buildSpecText();
+  window.copyToClipboard?.(txt, 'Расчёт скопирован · Открываем Telegram');
+  const url = `https://t.me/share/url?url=${encodeURIComponent(location.href)}&text=${encodeURIComponent(txt)}`;
+  window.open(url, '_blank', 'noopener,noreferrer');
+});
+
+window.selectConfigModel = (m) => {
+  if (!MODELS[m]) return;
+  state.model = m;
+  updatePhotoAndUI();
+  rebuild3DFn?.();
+};
+
+updatePhotoAndUI();
