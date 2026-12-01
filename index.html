@@ -11,9 +11,9 @@
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,600&family=JetBrains+Mono:wght@500;600&family=Jura:wght@400;500;600;700&family=Tektur:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,600&family=JetBrains+Mono:wght@500;600&family=Jura:wght@400;500;600;700&family=League+Spartan:wght@500;600;700;800;900&family=Tektur:wght@500;600;700&display=swap" rel="stylesheet">
   <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
-  <link rel="stylesheet" href="./styles.css?v=9">
+  <link rel="stylesheet" href="./styles.css?v=10">
 </head>
 <body>
   <div class="grain-overlay" aria-hidden="true"></div>
@@ -27,13 +27,13 @@
       <span class="strip-sep">·</span>
       <span>Доставка по Москве (МКАД) бесплатно</span>
       <span class="strip-sep">·</span>
-      <span>Эко-покрытие EN 71-3</span>
+      <a href="tel:+74950184277" class="strip-phone">+7 (495) 018-42-77</a>
       <span class="strip-sep">·</span>
       <a href="https://t.me/site7770" target="_blank" rel="noopener noreferrer" class="strip-link">Telegram @site7770</a>
     </div>
   </div>
 
-  <!-- FLOATING PILL HEADER + STAGGERED MENU TRIGGER -->
+  <!-- GLASSMORPHISM HEADER + STAGGERED MENU TRIGGER -->
   <header class="site-header">
     <div class="wide-wrap header-row">
       <a href="#top" class="brand">
@@ -53,6 +53,7 @@
       </nav>
 
       <div class="header-actions">
+        <a href="tel:+74950184277" class="header-phone">+7 (495) 018-42-77</a>
         <a href="https://t.me/site7770" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">@site7770</a>
         <a href="#calc" class="btn btn-dark btn-sm">Собрать кровать</a>
         <button type="button" class="sm-toggle-btn" id="smToggleBtn" aria-expanded="false" aria-controls="smPanel">
@@ -75,12 +76,12 @@
   <div class="sm-backdrop" id="smBackdrop" aria-hidden="true"></div>
   <div class="sm-scope" id="smScope" aria-hidden="true">
     <div class="sm-prelayers" id="smPreLayers">
-      <div class="sm-prelayer" style="background:#171717"></div>
-      <div class="sm-prelayer" style="background:#e85d2a"></div>
+      <div class="sm-prelayer" style="background:#262626"></div>
+      <div class="sm-prelayer" style="background:#e4a4bd"></div>
     </div>
     <aside class="sm-panel" id="smPanel" aria-label="Навигация по разделам">
       <div class="sm-panel-top">
-        <span class="sm-eyebrow mono">НАВИГАЦИЯ · ДРЕВОДОМ</span>
+        <span class="sm-eyebrow">НАВИГАЦИЯ · ДРЕВОДОМ</span>
         <button type="button" class="sm-close-inside" id="smCloseInside" aria-label="Закрыть меню">Закрыть ×</button>
       </div>
       <nav class="sm-nav">
@@ -94,20 +95,21 @@
         </ul>
       </nav>
       <div class="sm-footer">
-        <p class="sm-socials-title mono">СВЯЗЬ И ЗАКАЗ</p>
+        <p class="sm-socials-title">КОНТАКТЫ И ЗАКАЗ</p>
         <div class="sm-socials-row">
+          <a href="tel:+74950184277" class="sm-social-link">+7 (495) 018-42-77</a>
           <a href="https://t.me/site7770" target="_blank" rel="noopener noreferrer" class="sm-social-link">Telegram @site7770 ↗</a>
           <a href="#calc" class="sm-social-link sm-social-calc">Расчёт доставки ↗</a>
         </div>
-        <p class="sm-meta">Массив кавказского бука · Срок 10–14 дней · Доставка по всей России</p>
+        <p class="sm-meta">Ежедневно с 09:00 до 21:00 · Массив кавказского бука · Доставка по всей России</p>
       </div>
     </aside>
   </div>
 
   <main id="top">
-    <!-- FULL-BLEED HERO (Tylko × Softly) -->
+    <!-- FULL-BLEED HERO -->
     <section class="hero-full">
-      <img src="./assets/img/hero_tylko.webp?v=9" alt="Светлая скандинавская детская комната с кроватью-домиком из массива бука" class="hero-bg-img" width="1376" height="768">
+      <img src="./assets/img/hero_tylko.webp?v=10" alt="Светлая скандинавская детская комната с кроватью-домиком из массива бука" class="hero-bg-img" width="1376" height="768">
       <div class="hero-scrim" aria-hidden="true"></div>
       <div class="wide-wrap hero-content-wrap">
         <div class="hero-card-copy">
@@ -127,21 +129,37 @@
       </div>
     </section>
 
-    <!-- EDITORIAL INFINITE MARQUEE -->
+    <!-- SEAMLESS INFINITE MARQUEE (ZERO GAPS ON ANY SCREEN WIDTH) -->
     <div class="marquee-band" aria-hidden="true">
       <div class="marquee-track">
-        <span>МАССИВ КАВКАЗСКОГО БУКА</span><i>·</i>
-        <span>СКРУГЛЕНИЕ КРОМОК R4</span><i>·</i>
-        <span>ЭМАЛЬ EN 71-3 БЕЗ ЗАПАХА</span><i>·</i>
-        <span>ТОЧНОСТЬ ПОД НИШУ ДО 1 СМ</span><i>·</i>
-        <span>НАГРУЗКА ДО 120 КГ</span><i>·</i>
-        <span>0 ₽ ДОСТАВКА ВНУТРИ МКАД</span><i>·</i>
-        <span>МАССИВ КАВКАЗСКОГО БУКА</span><i>·</i>
-        <span>СКРУГЛЕНИЕ КРОМОК R4</span><i>·</i>
-        <span>ЭМАЛЬ EN 71-3 БЕЗ ЗАПАХА</span><i>·</i>
-        <span>ТОЧНОСТЬ ПОД НИШУ ДО 1 СМ</span><i>·</i>
-        <span>НАГРУЗКА ДО 120 КГ</span><i>·</i>
-        <span>0 ₽ ДОСТАВКА ВНУТРИ МКАД</span><i>·</i>
+        <div class="marquee-group">
+          <span>МАССИВ КАВКАЗСКОГО БУКА</span><i>·</i>
+          <span>СКРУГЛЕНИЕ КРОМОК R4</span><i>·</i>
+          <span>ЭМАЛЬ EN 71-3 БЕЗ ЗАПАХА</span><i>·</i>
+          <span>ТОЧНОСТЬ ПОД НИШУ ДО 1 СМ</span><i>·</i>
+          <span>НАГРУЗКА ДО 120 КГ</span><i>·</i>
+          <span>0 ₽ ДОСТАВКА ВНУТРИ МКАД</span><i>·</i>
+          <span>МАССИВ КАВКАЗСКОГО БУКА</span><i>·</i>
+          <span>СКРУГЛЕНИЕ КРОМОК R4</span><i>·</i>
+          <span>ЭМАЛЬ EN 71-3 БЕЗ ЗАПАХА</span><i>·</i>
+          <span>ТОЧНОСТЬ ПОД НИШУ ДО 1 СМ</span><i>·</i>
+          <span>НАГРУЗКА ДО 120 КГ</span><i>·</i>
+          <span>0 ₽ ДОСТАВКА ВНУТРИ МКАД</span><i>·</i>
+        </div>
+        <div class="marquee-group">
+          <span>МАССИВ КАВКАЗСКОГО БУКА</span><i>·</i>
+          <span>СКРУГЛЕНИЕ КРОМОК R4</span><i>·</i>
+          <span>ЭМАЛЬ EN 71-3 БЕЗ ЗАПАХА</span><i>·</i>
+          <span>ТОЧНОСТЬ ПОД НИШУ ДО 1 СМ</span><i>·</i>
+          <span>НАГРУЗКА ДО 120 КГ</span><i>·</i>
+          <span>0 ₽ ДОСТАВКА ВНУТРИ МКАД</span><i>·</i>
+          <span>МАССИВ КАВКАЗСКОГО БУКА</span><i>·</i>
+          <span>СКРУГЛЕНИЕ КРОМОК R4</span><i>·</i>
+          <span>ЭМАЛЬ EN 71-3 БЕЗ ЗАПАХА</span><i>·</i>
+          <span>ТОЧНОСТЬ ПОД НИШУ ДО 1 СМ</span><i>·</i>
+          <span>НАГРУЗКА ДО 120 КГ</span><i>·</i>
+          <span>0 ₽ ДОСТАВКА ВНУТРИ МКАД</span><i>·</i>
+        </div>
       </div>
     </div>
 
@@ -160,7 +178,7 @@
           <!-- Card 1: House -->
           <article class="tylko-card" data-card-model="house">
             <div class="tylko-card-media">
-              <img src="./assets/img/scenes/house_beech.webp?v=9" alt="Кровать-домик Сканди" class="card-photo" width="1376" height="768">
+              <img src="./assets/img/scenes/house_beech.webp?v=10" alt="Кровать-домик Сканди" class="card-photo" width="1376" height="768">
               <span class="tylko-tag">Хит продаж · От 2 до 10 лет</span>
             </div>
             <div class="tylko-card-body">
@@ -184,7 +202,7 @@
           <!-- Card 2: Classic -->
           <article class="tylko-card" data-card-model="classic">
             <div class="tylko-card-media">
-              <img src="./assets/img/scenes/classic_milk.webp?v=9" alt="Классика Нордик" class="card-photo" width="1376" height="768" loading="lazy">
+              <img src="./assets/img/scenes/classic_milk.webp?v=10" alt="Классика Нордик" class="card-photo" width="1376" height="768" loading="lazy">
               <span class="tylko-tag">От 3 до 15 лет</span>
             </div>
             <div class="tylko-card-body">
@@ -208,7 +226,7 @@
           <!-- Card 3: Bunk -->
           <article class="tylko-card" data-card-model="bunk">
             <div class="tylko-card-media">
-              <img src="./assets/img/scenes/bunk_oak.webp?v=9" alt="Двухъярусная кровать Лофт" class="card-photo" width="1376" height="768" loading="lazy">
+              <img src="./assets/img/scenes/bunk_oak.webp?v=10" alt="Двухъярусная кровать Лофт" class="card-photo" width="1376" height="768" loading="lazy">
               <span class="tylko-tag">Для двоих детей</span>
             </div>
             <div class="tylko-card-body">
@@ -248,8 +266,8 @@
           <div class="studio-col-visual">
             <div class="photo-studio-card">
               <div class="photo-studio-viewport">
-                <img src="./assets/img/scenes/house_beech.webp?v=9" alt="Выбранная детская кровать" id="liveBedPhoto" class="live-bed-img" width="1376" height="768">
-                <video id="drawersVideo" class="live-bed-video" muted playsinline preload="auto" src="./assets/img/scenes/drawers_open_beech.mp4?v=9"></video>
+                <img src="./assets/img/scenes/house_beech.webp?v=10" alt="Выбранная детская кровать" id="liveBedPhoto" class="live-bed-img" width="1376" height="768">
+                <video id="drawersVideo" class="live-bed-video" muted playsinline preload="auto" src="./assets/img/scenes/drawers_open_beech.mp4?v=10"></video>
                 <button type="button" class="drawer-hotspot" id="drawerHotspot" aria-label="Нажмите на ящики, чтобы открыть или закрыть">
                   <span class="drawer-hotspot-tip" id="drawerHotspotTip">Нажмите на ящики, чтобы открыть</span>
                 </button>
@@ -259,7 +277,8 @@
                 </div>
               </div>
 
-              <div class="studio-state-bar">
+              <!-- HIDDEN AUTOMATICALLY ON CLASSIC & BUNK -->
+              <div class="studio-state-bar" id="studioStateBar">
                 <div class="studio-state-group" id="stateViewBar" role="group" aria-label="Состояние кровати в сцене">
                   <button type="button" class="state-pill is-active" data-photo-state="default">Ящики закрыты</button>
                   <button type="button" class="state-pill" data-photo-state="open_drawers">Открыть ящики</button>
@@ -470,7 +489,7 @@
       </div>
     </section>
 
-    <!-- GSAP MASONRY GALLERY OF REAL CONFIGURATIONS -->
+    <!-- GSAP MASONRY GALLERY (REPLAYS ON EVERY SCROLL INTO VIEW + GRAYSCALE-TO-COLOR HOVER) -->
     <section class="sec sec-white reveal-sec" id="gallery">
       <div class="wide-wrap">
         <div class="sec-head-split">
@@ -478,7 +497,7 @@
             <p class="eyebrow">Живой каталог · Masonry</p>
             <h2 class="sec-title">Реальные комплектации в интерьере</h2>
           </div>
-          <p class="sec-lead">Нажмите на любую карточку в галерее, чтобы сразу открыть эту модель и оттенок в конфигураторе.</p>
+          <p class="sec-lead">Наведите курсор, чтобы увидеть живой оттенок, или нажмите на любую карточку, чтобы сразу открыть её в конфигураторе.</p>
         </div>
 
         <div class="masonry-gallery" id="masonryGallery" aria-label="Галерея комплектаций кроватей"></div>
@@ -497,9 +516,9 @@
         </div>
 
         <div class="ba-stage">
-          <img src="./assets/img/scenes/ba_after.webp?v=9" alt="Уютная скандинавская детская после установки кровати" class="ba-img" width="1376" height="768" loading="lazy">
+          <img src="./assets/img/scenes/ba_after.webp?v=10" alt="Уютная скандинавская детская после установки кровати" class="ba-img" width="1376" height="768" loading="lazy">
           <div class="ba-before-clip" id="baBeforeClip" style="clip-path: inset(0 50% 0 0);">
-            <img src="./assets/img/scenes/ba_before.webp?v=9" alt="Комната до обновления детской" class="ba-img" width="1376" height="768" loading="lazy">
+            <img src="./assets/img/scenes/ba_before.webp?v=10" alt="Комната до обновления детской" class="ba-img" width="1376" height="768" loading="lazy">
           </div>
           <span class="ba-tag ba-tag-left">ДО · Старый диван и коробки</span>
           <span class="ba-tag ba-tag-right">ПОСЛЕ · Уютная детская с домиком</span>
@@ -514,7 +533,7 @@
     <!-- FULL-BLEED 50/50 CRAFT & SAFETY -->
     <section class="split-banner" id="craft">
       <div class="split-media">
-        <img src="./assets/img/craft_tylko.webp?v=9" alt="Крупный план скруглённой кромки массива бука R4" width="1376" height="768" loading="lazy">
+        <img src="./assets/img/craft_tylko.webp?v=10" alt="Крупный план скруглённой кромки массива бука R4" width="1376" height="768" loading="lazy">
       </div>
       <div class="split-body">
         <p class="eyebrow">Сделано на совесть · Безопасность</p>
@@ -629,11 +648,11 @@
       <div class="wide-wrap cta-full-row">
         <div>
           <h2>Нужна точная смета под вашу детскую?</h2>
-          <p>Отправьте собранную комплектацию с адресом доставки в Telegram @site7770: ответим с точным сроком и чертежом.</p>
+          <p>Отправьте собранную комплектацию в Telegram @site7770 или позвоните нам по номеру <a href="tel:+74950184277" class="cta-phone-link">+7 (495) 018-42-77</a>.</p>
         </div>
         <div class="cta-full-actions">
           <a href="https://t.me/site7770" target="_blank" rel="noopener noreferrer" class="btn btn-accent btn-lg" id="btnFooterTg">Написать в @site7770</a>
-          <a href="#calc" class="btn btn-light btn-lg">Открыть конфигуратор</a>
+          <a href="tel:+74950184277" class="btn btn-light btn-lg">+7 (495) 018-42-77</a>
         </div>
       </div>
     </section>
@@ -641,9 +660,11 @@
 
   <footer class="site-footer">
     <div class="wide-wrap footer-row">
-      <div>
+      <div class="footer-contacts">
         <strong data-wl-hide>ДревоДом</strong>
         <strong class="wl-only">Мастерская детских кроватей</strong>
+        <span class="strip-sep">·</span>
+        <a href="tel:+74950184277" class="footer-link">+7 (495) 018-42-77</a>
         <span class="strip-sep">·</span>
         <span>Telegram: <a href="https://t.me/site7770" target="_blank" rel="noopener noreferrer" class="footer-link">@site7770</a></span>
       </div>
@@ -653,6 +674,6 @@
 
   <div class="app-toast" id="appToast" role="status" aria-live="polite"></div>
 
-  <script src="./app.js?v=9"></script>
+  <script src="./app.js?v=10"></script>
 </body>
 </html>

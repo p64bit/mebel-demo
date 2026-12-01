@@ -1,5 +1,5 @@
 (() => {
-  const V = '?v=9';
+  const V = '?v=10';
   const params = new URLSearchParams(location.search);
   if (params.get('wl') === '1' || params.get('wl') === 'true') {
     document.body.classList.add('is-wl');
@@ -37,23 +37,30 @@
     }
   }
 
-  // === EDITORIAL CUSTOM CURSOR (Desktop mouse only) ===
+  // === TRUE CUSTOM CURSOR (REPLACES NATIVE CURSOR ON DESKTOP) ===
   function initCursor() {
     const cur = document.getElementById('customCursor');
     if (!cur || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    document.documentElement.classList.add('has-custom-cursor');
     let mx = -100, my = -100, cx = -100, cy = -100;
     window.addEventListener('mousemove', (e) => {
       mx = e.clientX; my = e.clientY;
       cur.classList.add('is-visible');
+      const overIframe = e.target && e.target.tagName === 'IFRAME';
+      cur.classList.toggle('is-hidden-iframe', !!overIframe);
     }, { passive: true });
     document.addEventListener('mouseleave', () => cur.classList.remove('is-visible'));
     document.addEventListener('mouseover', (e) => {
-      const hit = e.target.closest('a, button, .masonry-item, .opt-card, summary');
+      const hit = e.target.closest('a, button, .masonry-item, .opt-card, summary, .addr-opt');
       cur.classList.toggle('is-hover', !!hit);
     });
+    const mapWrap = document.querySelector('.yandex-map-wrap');
+    mapWrap?.addEventListener('mouseenter', () => cur.classList.add('is-hidden-iframe'));
+    mapWrap?.addEventListener('mouseleave', () => cur.classList.remove('is-hidden-iframe'));
+
     const tick = () => {
-      cx += (mx - cx) * 0.18;
-      cy += (my - cy) * 0.18;
+      cx += (mx - cx) * 0.22;
+      cy += (my - cy) * 0.22;
       const w = cur.offsetWidth / 2;
       cur.style.transform = `translate3d(${cx - w}px, ${cy - w}px, 0)`;
       requestAnimationFrame(tick);
@@ -152,7 +159,6 @@
     nsk: { label: 'Новосибирск / РФ', price: 5500, lon: 82.9357, lat: 55.0084, zoom: 9, note: 'ТК в обрешётке со страховкой (6–9 дней).' },
   };
 
-  // Instant built-in address presets (supplemented live by Nominatim Russia geocoder)
   const LOCAL_ADDRESS_PRESETS = [
     { title: 'Москва, Тверская улица, 12', sub: 'Центральный АО · внутри МКАД', lat: 55.7642, lon: 37.6064, zoom: 15 },
     { title: 'Москва, Ленинский проспект, 68', sub: 'ЮЗАО · внутри МКАД', lat: 55.6946, lon: 37.5508, zoom: 15 },
@@ -185,34 +191,16 @@
     const straightKm = haversineKm(MOSCOW_LAT, MOSCOW_LON, lat, lon);
     const roadKm = Math.round(straightKm * 1.2);
     if (straightKm <= 16.5) {
-      return {
-        price: 0,
-        roadKm,
-        eta: '1 день (свой курьер)',
-        zoneKey: 'moscow',
-        desc: 'В пределах МКАД: доставка бесплатно (своя курьерская служба).',
-      };
+      return { price: 0, roadKm, eta: '1 день (свой курьер)', zoneKey: 'moscow', desc: 'В пределах МКАД: доставка бесплатно (своя курьерская служба).' };
     }
     if (straightKm <= 65) {
       const beyondMkad = Math.max(1, Math.round(straightKm - 16));
       const price = Math.round((1200 + beyondMkad * 45) / 100) * 100;
-      return {
-        price,
-        roadKm,
-        eta: '1–2 дня (фирменный транспорт)',
-        zoneKey: 'mo',
-        desc: `~${beyondMkad} км от МКАД · фирменный транспорт: ${fmt(price)} ₽ (1–2 дня).`,
-      };
+      return { price, roadKm, eta: '1–2 дня (фирменный транспорт)', zoneKey: 'mo', desc: `~${beyondMkad} км от МКАД · фирменный транспорт: ${fmt(price)} ₽ (1–2 дня).` };
     }
     const price = Math.min(7900, Math.round((2400 + roadKm * 1.35) / 100) * 100);
     const days = roadKm < 900 ? '2–4 дня' : roadKm < 2000 ? '4–6 дней' : '6–9 дней';
-    return {
-      price,
-      roadKm,
-      eta: `${days} (ТК ПЭК / Деловые Линии)`,
-      zoneKey: null,
-      desc: `~${fmt(roadKm)} км от Москвы · ТК в обрешётке со страховкой: ${fmt(price)} ₽ (${days}).`,
-    };
+    return { price, roadKm, eta: `${days} (ТК ПЭК / Деловые Линии)`, zoneKey: null, desc: `~${fmt(roadKm)} км от Москвы · ТК в обрешётке со страховкой: ${fmt(price)} ₽ (${days}).` };
   }
 
   const state = {
@@ -275,11 +263,9 @@
       return;
     }
 
-    // 1) Preload destination photo in background WITHOUT changing visible bedImg yet!
     const preload = new Image();
     preload.src = finalPhotoUrl;
 
-    // 2) Prepare video on top (kept opacity: 0 until first frame is actually painted!)
     vidEl.classList.remove('is-playing');
     if (vidEl.getAttribute('src') !== videoUrl) {
       vidEl.setAttribute('src', videoUrl);
@@ -292,14 +278,10 @@
     const revealVideoAndSwapBehind = () => {
       if (runId !== vidRunId || revealed) return;
       revealed = true;
-      // Show video now that its first frame is painted
       vidEl.classList.add('is-playing');
-      // Two animation frames later (video is solidly covering bedImg), swap underlying img to final state
       requestAnimationFrame(() => {
         requestAnimationFrame(() => {
-          if (runId === vidRunId) {
-            bedImg.src = finalPhotoUrl;
-          }
+          if (runId === vidRunId) bedImg.src = finalPhotoUrl;
         });
       });
     };
@@ -323,11 +305,8 @@
       }
     };
 
-    if (vidEl.readyState >= 2) {
-      startPlayback();
-    } else {
-      vidEl.addEventListener('canplay', startPlayback, { once: true });
-    }
+    if (vidEl.readyState >= 2) startPlayback();
+    else vidEl.addEventListener('canplay', startPlayback, { once: true });
 
     vidEl.onended = () => {
       if (runId !== vidRunId) return;
@@ -339,10 +318,7 @@
         });
       };
       if (preload.complete) finishHide();
-      else {
-        preload.onload = finishHide;
-        preload.onerror = finishHide;
-      }
+      else { preload.onload = finishHide; preload.onerror = finishHide; }
     };
   }
 
@@ -353,7 +329,6 @@
     const nextSrc = resolvePhoto();
 
     if (videoAction && state.model === 'house') {
-      // Seamless transition: DO NOT touch bedImg.src before video paints frame 0!
       playSeamlessDrawerVideo(videoAction, nextSrc);
     } else {
       stopVideoImmediate();
@@ -365,15 +340,18 @@
 
     const isHouse = state.model === 'house';
     const isOpen = isHouse && state.photoState === 'open_drawers';
+
+    // COMPLETELY HIDE state bar when model is Classic or Bunk (no disabled buttons!)
+    const stateBar = document.getElementById('studioStateBar');
+    if (stateBar) stateBar.hidden = !isHouse;
+
     const hotspot = document.getElementById('drawerHotspot');
     const hotspotTip = document.getElementById('drawerHotspotTip');
     if (hotspot) {
       const canClickDrawers = isHouse && state.photoState !== 'no_drawers';
       hotspot.classList.toggle('is-hidden', !canClickDrawers);
       if (hotspotTip) {
-        hotspotTip.textContent = isOpen
-          ? 'Нажмите, чтобы закрыть ящики'
-          : 'Нажмите на ящики, чтобы открыть';
+        hotspotTip.textContent = isOpen ? 'Нажмите, чтобы закрыть ящики' : 'Нажмите на ящики, чтобы открыть';
       }
     }
 
@@ -389,7 +367,6 @@
 
     document.querySelectorAll('#stateViewBar .state-pill').forEach((btn) => {
       const st = btn.dataset.photoState;
-      btn.disabled = !isHouse && st !== 'default';
       btn.classList.toggle('is-active', isHouse ? st === state.photoState : st === 'default');
       if (st === 'default') btn.textContent = isOpen ? 'Закрыть ящики' : 'Ящики закрыты';
       if (st === 'open_drawers') btn.textContent = isOpen ? 'Ящики открыты' : 'Открыть ящики';
@@ -454,7 +431,7 @@
 
   document.getElementById('drawerHotspot')?.addEventListener('click', toggleDrawers);
 
-  // === EXACT ADDRESS AUTOCOMPLETE (Nominatim + instant local presets) ===
+  // === EXACT ADDRESS AUTOCOMPLETE ===
   const cityInput = document.getElementById('cityInput');
   const addrDropdown = document.getElementById('addressDropdown');
   let searchTimer = 0;
@@ -483,8 +460,7 @@
     addrDropdown.querySelectorAll('.addr-opt').forEach((btn) => {
       btn.addEventListener('click', () => {
         const it = items[Number(btn.dataset.idx)];
-        if (!it) return;
-        applyExactAddress(it);
+        if (it) applyExactAddress(it);
       });
     });
   }
@@ -516,18 +492,10 @@
         const house = a.house_number || '';
         const shortParts = [city, road, house].filter(Boolean);
         const title = shortParts.length ? shortParts.join(', ') : row.display_name.split(',').slice(0, 3).join(',');
-        return {
-          title,
-          sub: a.state || a.county || 'Россия',
-          lat: parseFloat(row.lat),
-          lon: parseFloat(row.lon),
-          zoom: house || road ? 16 : 11,
-        };
+        return { title, sub: a.state || a.county || 'Россия', lat: parseFloat(row.lat), lon: parseFloat(row.lon), zoom: house || road ? 16 : 11 };
       });
       renderAddressSuggestions(mapped);
-    } catch {
-      // Fallback gracefully to local presets already shown
-    }
+    } catch {}
   }
 
   cityInput?.addEventListener('input', (e) => {
@@ -537,9 +505,7 @@
       return;
     }
     const ql = q.toLowerCase();
-    const localHits = LOCAL_ADDRESS_PRESETS.filter(
-      (p) => p.title.toLowerCase().includes(ql) || p.sub.toLowerCase().includes(ql)
-    ).slice(0, 5);
+    const localHits = LOCAL_ADDRESS_PRESETS.filter((p) => p.title.toLowerCase().includes(ql) || p.sub.toLowerCase().includes(ql)).slice(0, 5);
     if (localHits.length) renderAddressSuggestions(localHits);
 
     clearTimeout(searchTimer);
@@ -548,10 +514,7 @@
   });
 
   cityInput?.addEventListener('focus', () => {
-    const q = cityInput.value.trim();
-    if (!q) {
-      renderAddressSuggestions(LOCAL_ADDRESS_PRESETS.slice(0, 5));
-    }
+    if (!cityInput.value.trim()) renderAddressSuggestions(LOCAL_ADDRESS_PRESETS.slice(0, 5));
   });
 
   document.addEventListener('click', (e) => {
@@ -601,12 +564,10 @@
     });
   });
 
-  // === COLOR DRUM (KEEP open_drawers FIXED!) ===
+  // === COLOR DRUM ===
   function switchFinish(nextFinish) {
     state.finish = nextFinish;
-    if (state.photoState !== 'open_drawers') {
-      state.photoState = 'default';
-    }
+    if (state.photoState !== 'open_drawers') state.photoState = 'default';
     syncUI();
   }
 
@@ -622,7 +583,6 @@
     btn.addEventListener('click', () => switchFinish(btn.dataset.finish));
   });
 
-  // Model, size, state pills
   document.querySelectorAll('#calcModelTabs .tab-choice').forEach((btn) => {
     btn.addEventListener('click', () => {
       state.model = btn.dataset.model;
@@ -638,18 +598,11 @@
   });
   document.querySelectorAll('#stateViewBar .state-pill').forEach((btn) => {
     btn.addEventListener('click', () => {
-      if (btn.disabled) return;
       const target = btn.dataset.photoState;
       const wasOpen = state.photoState === 'open_drawers';
       if (target === 'open_drawers') {
-        if (wasOpen) {
-          state.photoState = 'default';
-          syncUI('close');
-        } else {
-          state.opts.drawers = true;
-          state.photoState = 'open_drawers';
-          syncUI('open');
-        }
+        if (wasOpen) { state.photoState = 'default'; syncUI('close'); }
+        else { state.opts.drawers = true; state.photoState = 'open_drawers'; syncUI('open'); }
         return;
       }
       if (target === 'default') {
@@ -743,11 +696,8 @@
     let isOpen = false;
     const hasGsap = typeof window.gsap !== 'undefined';
 
-    if (hasGsap) {
-      window.gsap.set([panel, ...preLayers], { xPercent: 100 });
-    } else {
-      [panel, ...preLayers].forEach((el) => { el.style.transform = 'translateX(100%)'; });
-    }
+    if (hasGsap) window.gsap.set([panel, ...preLayers], { xPercent: 100 });
+    else [panel, ...preLayers].forEach((el) => { el.style.transform = 'translateX(100%)'; });
 
     function setOpen(next) {
       if (next === isOpen) return;
@@ -765,18 +715,18 @@
           g.set(labels, { yPercent: 120, rotate: 4 });
           const tl = g.timeline();
           preLayers.forEach((layer, idx) => {
-            tl.to(layer, { xPercent: 0, duration: 0.48, ease: 'power4.out' }, idx * 0.06);
+            tl.to(layer, { xPercent: 0, duration: 0.55, ease: 'power4.out' }, idx * 0.07);
           });
-          tl.to(panel, { xPercent: 0, duration: 0.62, ease: 'power4.out' }, 0.14);
-          tl.to(labels, { yPercent: 0, rotate: 0, duration: 0.75, ease: 'power4.out', stagger: 0.06 }, 0.24);
-          g.to(textInner, { yPercent: -50, duration: 0.4, ease: 'power4.out' });
-          g.to(plusH, { rotate: 45, duration: 0.4, ease: 'power4.out' });
-          g.to(plusV, { rotate: 135, duration: 0.4, ease: 'power4.out' });
+          tl.to(panel, { xPercent: 0, duration: 0.72, ease: 'power4.out' }, 0.16);
+          tl.to(labels, { yPercent: 0, rotate: 0, duration: 0.85, ease: 'power4.out', stagger: 0.07 }, 0.26);
+          g.to(textInner, { yPercent: -50, duration: 0.45, ease: 'power4.out' });
+          g.to(plusH, { rotate: 45, duration: 0.45, ease: 'power4.out' });
+          g.to(plusV, { rotate: 135, duration: 0.45, ease: 'power4.out' });
         } else {
-          g.to([...preLayers, panel], { xPercent: 100, duration: 0.34, ease: 'power3.in', stagger: { each: 0.04, from: 'end' } });
-          g.to(textInner, { yPercent: 0, duration: 0.35, ease: 'power3.out' });
-          g.to(plusH, { rotate: 0, duration: 0.35, ease: 'power3.out' });
-          g.to(plusV, { rotate: 0, duration: 0.35, ease: 'power3.out' });
+          g.to([...preLayers, panel], { xPercent: 100, duration: 0.38, ease: 'power3.in', stagger: { each: 0.04, from: 'end' } });
+          g.to(textInner, { yPercent: 0, duration: 0.38, ease: 'power3.out' });
+          g.to(plusH, { rotate: 0, duration: 0.38, ease: 'power3.out' });
+          g.to(plusV, { rotate: 0, duration: 0.38, ease: 'power3.out' });
         }
       } else {
         [panel, ...preLayers].forEach((el) => { el.style.transform = isOpen ? 'translateX(0)' : 'translateX(100%)'; });
@@ -790,7 +740,7 @@
     window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && isOpen) setOpen(false); });
   }
 
-  // === GSAP MASONRY GALLERY ===
+  // === GSAP MASONRY GALLERY (CINEMATIC REPLAY ON EVERY SCROLL INTO VIEW!) ===
   function initMasonryGallery() {
     const container = document.getElementById('masonryGallery');
     if (!container) return;
@@ -817,53 +767,71 @@
     `).join('');
 
     const els = Array.from(container.querySelectorAll('.masonry-item'));
-    let animatedIn = false;
+    let coords = [];
+    let isCurrentlyVisible = false;
 
-    function layout(animateEntrance = false) {
+    function computeCoords() {
       const w = container.clientWidth;
       if (!w) return;
       const cols = w >= 1200 ? 4 : w >= 780 ? 3 : w >= 480 ? 2 : 1;
       const gap = 18;
       const colW = (w - gap * (cols - 1)) / cols;
       const heights = new Array(cols).fill(0);
-
-      ITEMS.forEach((it, idx) => {
-        const el = els[idx];
+      coords = ITEMS.map((it) => {
         const col = heights.indexOf(Math.min(...heights));
         const x = col * (colW + gap);
         const y = heights[col];
         const h = Math.round(colW * it.hRatio);
         heights[col] += h + gap;
-
-        if (typeof window.gsap !== 'undefined') {
-          if (animateEntrance) {
-            window.gsap.fromTo(
-              el,
-              { opacity: 0, x, y: y + 48, width: colW, height: h, filter: 'blur(12px)' },
-              { opacity: 1, x, y, width: colW, height: h, filter: 'blur(0px)', duration: 0.85, ease: 'power3.out', delay: idx * 0.05 }
-            );
-          } else {
-            window.gsap.to(el, { x, y, width: colW, height: h, duration: 0.45, ease: 'power3.out', overwrite: 'auto' });
-          }
-        } else {
-          el.style.transform = `translate3d(${x}px, ${y}px, 0)`;
-          el.style.width = `${colW}px`;
-          el.style.height = `${h}px`;
-        }
+        return { x, y, w: colW, h };
       });
-
       container.style.height = `${Math.max(...heights) - gap}px`;
     }
 
-    // Hover scale & click-to-configure
+    function resetHidden() {
+      computeCoords();
+      coords.forEach((c, idx) => {
+        const el = els[idx];
+        if (!el) return;
+        if (typeof window.gsap !== 'undefined') {
+          window.gsap.killTweensOf(el);
+          window.gsap.set(el, { opacity: 0, x: c.x, y: c.y + 80, width: c.w, height: c.h, filter: 'blur(16px)' });
+        } else {
+          el.style.transition = 'none';
+          el.style.opacity = '0';
+          el.style.filter = 'blur(14px)';
+          el.style.transform = `translate3d(${c.x}px, ${c.y + 70}px, 0)`;
+          el.style.width = `${c.w}px`;
+          el.style.height = `${c.h}px`;
+        }
+      });
+    }
+
+    function playReveal() {
+      computeCoords();
+      coords.forEach((c, idx) => {
+        const el = els[idx];
+        if (!el) return;
+        if (typeof window.gsap !== 'undefined') {
+          window.gsap.killTweensOf(el);
+          window.gsap.fromTo(
+            el,
+            { opacity: 0, x: c.x, y: c.y + 80, width: c.w, height: c.h, filter: 'blur(16px)' },
+            { opacity: 1, x: c.x, y: c.y, width: c.w, height: c.h, filter: 'blur(0px)', duration: 1.35, ease: 'power3.out', delay: idx * 0.11 }
+          );
+        } else {
+          el.style.transition = `opacity 1.2s cubic-bezier(0.16,1,0.3,1) ${idx * 100}ms, transform 1.2s cubic-bezier(0.16,1,0.3,1) ${idx * 100}ms, filter 1.2s cubic-bezier(0.16,1,0.3,1) ${idx * 100}ms`;
+          el.style.opacity = '1';
+          el.style.filter = 'blur(0px)';
+          el.style.transform = `translate3d(${c.x}px, ${c.y}px, 0)`;
+          el.style.width = `${c.w}px`;
+          el.style.height = `${c.h}px`;
+        }
+      });
+    }
+
     els.forEach((el, idx) => {
       const it = ITEMS[idx];
-      el.addEventListener('mouseenter', () => {
-        if (typeof window.gsap !== 'undefined') window.gsap.to(el, { scale: 0.97, duration: 0.35, ease: 'power2.out' });
-      });
-      el.addEventListener('mouseleave', () => {
-        if (typeof window.gsap !== 'undefined') window.gsap.to(el, { scale: 1, duration: 0.35, ease: 'power2.out' });
-      });
       el.addEventListener('click', () => {
         state.model = it.model;
         state.finish = it.finish;
@@ -874,21 +842,35 @@
       });
     });
 
-    const ro = new ResizeObserver(() => layout(false));
+    const ro = new ResizeObserver(() => {
+      computeCoords();
+      if (isCurrentlyVisible) {
+        coords.forEach((c, idx) => {
+          const el = els[idx];
+          if (typeof window.gsap !== 'undefined') window.gsap.to(el, { x: c.x, y: c.y, width: c.w, height: c.h, duration: 0.5, ease: 'power3.out', overwrite: 'auto' });
+          else { el.style.transform = `translate3d(${c.x}px, ${c.y}px, 0)`; el.style.width = `${c.w}px`; el.style.height = `${c.h}px`; }
+        });
+      }
+    });
     ro.observe(container);
 
+    // Replay animation EVERY time user scrolls to #gallery!
     const io = new IntersectionObserver((entries) => {
-      if (entries.some((e) => e.isIntersecting) && !animatedIn) {
-        animatedIn = true;
-        layout(true);
-        io.disconnect();
-      }
-    }, { threshold: 0.1 });
+      entries.forEach((entry) => {
+        if (entry.isIntersecting && !isCurrentlyVisible) {
+          isCurrentlyVisible = true;
+          playReveal();
+        } else if (!entry.isIntersecting && isCurrentlyVisible) {
+          isCurrentlyVisible = false;
+          resetHidden();
+        }
+      });
+    }, { threshold: 0.08 });
+
+    resetHidden();
     io.observe(container);
-    layout(false);
   }
 
-  // Wait for deferred GSAP before initializing GSAP widgets
   window.addEventListener('DOMContentLoaded', () => {
     initCursor();
     initStaggeredMenu();
