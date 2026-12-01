@@ -1,5 +1,5 @@
 (() => {
-  const V = '?v=10';
+  const V = '?v=11';
   const params = new URLSearchParams(location.search);
   if (params.get('wl') === '1' || params.get('wl') === 'true') {
     document.body.classList.add('is-wl');
@@ -20,7 +20,7 @@
     toastEl.textContent = msg;
     toastEl.classList.add('is-show');
     clearTimeout(toastT);
-    toastT = setTimeout(() => toastEl.classList.remove('is-show'), 2500);
+    toastT = setTimeout(() => toastEl.classList.remove('is-show'), 2600);
   }
   async function copyText(text, msg) {
     try {
@@ -37,7 +37,7 @@
     }
   }
 
-  // === TRUE CUSTOM CURSOR (REPLACES NATIVE CURSOR ON DESKTOP) ===
+  // === TRUE CUSTOM CURSOR ON DESKTOP ===
   function initCursor() {
     const cur = document.getElementById('customCursor');
     if (!cur || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
@@ -213,6 +213,7 @@
     deliveryPrice: 0,
     deliveryLabel: CITIES.moscow.label,
     note: '',
+    cart: [], // Multi-bed order items!
     lastDraftText: '',
   };
 
@@ -258,10 +259,7 @@
     if (!vidEl || !bedImg) return;
     const runId = ++vidRunId;
     const videoUrl = VIDEOS[direction]?.[state.finish] || VIDEOS[direction]?.beech;
-    if (!videoUrl) {
-      bedImg.src = finalPhotoUrl;
-      return;
-    }
+    if (!videoUrl) { bedImg.src = finalPhotoUrl; return; }
 
     const preload = new Image();
     preload.src = finalPhotoUrl;
@@ -322,6 +320,75 @@
     };
   }
 
+  function computeCurrentBed() {
+    const m = MODELS[state.model];
+    const s = SIZES[state.size];
+    const f = FINISHES[state.finish];
+    const chosenOpts = Object.entries(OPTIONS).filter(([k]) => state.opts[k]).map(([, v]) => v);
+    const optsSum = chosenOpts.reduce((acc, o) => acc + o.price, 0);
+    const bedPrice = m.base + s.extra + f.extra + optsSum;
+    return {
+      modelKey: state.model,
+      modelName: m.name,
+      shortName: m.short,
+      sizeLabel: s.label,
+      finishName: f.name,
+      optsLabels: chosenOpts.map((o) => o.label),
+      price: bedPrice,
+      lines: [
+        { label: `${m.name} (${s.label} см)`, val: m.base + s.extra },
+        { label: f.name, val: f.extra },
+        ...chosenOpts.map((o) => ({ label: o.label, val: o.price })),
+      ],
+    };
+  }
+
+  function renderCartUI(curBed) {
+    const cartBox = document.getElementById('cartBox');
+    const cartList = document.getElementById('cartList');
+    const cartCountTitle = document.getElementById('cartCountTitle');
+    const hdrBtn = document.getElementById('headerCartBtn');
+    const hdrCnt = document.getElementById('headerCartCount');
+    const addBtn = document.getElementById('btnAddToCart');
+
+    const count = state.cart.length;
+    if (hdrBtn && hdrCnt) {
+      hdrBtn.hidden = count === 0;
+      hdrCnt.textContent = String(count);
+    }
+    if (cartBox) cartBox.hidden = count === 0;
+    if (cartCountTitle) cartCountTitle.textContent = `${count} ${count === 1 ? 'кровать' : count < 5 ? 'кровати' : 'кроватей'}`;
+
+    if (cartList) {
+      cartList.innerHTML = state.cart.map((item, idx) => `
+        <li class="cart-row">
+          <div class="cart-row-info">
+            <strong>${idx + 1}. ${item.modelName} (${item.sizeLabel})</strong>
+            <span>${item.finishName}${item.optsLabels.length ? ' · ' + item.optsLabels.join(', ') : ''}</span>
+          </div>
+          <div class="cart-row-right">
+            <span class="cart-row-price">${fmt(item.price)} ₽</span>
+            <button type="button" class="cart-del-btn" data-del-idx="${idx}" aria-label="Удалить кровать">×</button>
+          </div>
+        </li>
+      `).join('');
+
+      cartList.querySelectorAll('.cart-del-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.cart.splice(Number(btn.dataset.delIdx), 1);
+          syncUI();
+          showToast('Кровать удалена из заказа');
+        });
+      });
+    }
+
+    if (addBtn) {
+      addBtn.textContent = count === 0
+        ? `+ Добавить в заказ и выбрать ещё (${fmt(curBed.price)} ₽)`
+        : `+ Добавить ещё эту кровать (+${fmt(curBed.price)} ₽)`;
+    }
+  }
+
   function syncUI(videoAction = null) {
     const m = MODELS[state.model];
     const s = SIZES[state.size];
@@ -341,7 +408,6 @@
     const isHouse = state.model === 'house';
     const isOpen = isHouse && state.photoState === 'open_drawers';
 
-    // COMPLETELY HIDE state bar when model is Classic or Bunk (no disabled buttons!)
     const stateBar = document.getElementById('studioStateBar');
     if (stateBar) stateBar.hidden = !isHouse;
 
@@ -380,42 +446,79 @@
     document.getElementById('deliveryBadge').textContent = `${state.deliveryLabel} · ${state.deliveryPrice ? fmt(state.deliveryPrice) + ' ₽' : 'Бесплатно'}`;
     document.getElementById('deliveryCostLabel').textContent = state.deliveryPrice ? `${fmt(state.deliveryPrice)} ₽` : '0 ₽';
 
-    const lines = [
-      { label: `${m.name} (${s.label} см)`, val: m.base + s.extra },
-      { label: f.name, val: f.extra },
-    ];
     Object.entries(OPTIONS).forEach(([k, info]) => {
       const card = document.querySelector(`[data-opt-card="${k}"]`);
       const cb = document.getElementById(info.id);
       if (cb) cb.checked = !!state.opts[k];
       if (card) card.classList.toggle('is-on', !!state.opts[k]);
-      if (state.opts[k]) lines.push({ label: info.label, val: info.price });
     });
-    lines.push({ label: `Доставка: ${state.deliveryLabel}`, val: state.deliveryPrice });
 
-    const total = lines.reduce((acc, it) => acc + it.val, 0);
-    document.getElementById('sumModelShort').textContent = `${m.short} ${s.label}`;
-    document.getElementById('sumTotal').textContent = fmt(total);
-    document.getElementById('sumMonthly').textContent = `${fmt(total / 6)} ₽/мес`;
-    document.getElementById('sumLines').innerHTML = lines.map((l) => `<li><span>${l.label}</span><b>${l.val ? fmt(l.val) + ' ₽' : '0 ₽'}</b></li>`).join('');
+    const curBed = computeCurrentBed();
+    renderCartUI(curBed);
 
-    const chosenOpts = Object.entries(OPTIONS).filter(([k]) => state.opts[k]).map(([, v]) => v.label);
-    const draftLines = [
-      'Здравствуйте! Хочу уточнить заказ детской кровати:',
-      `Модель: ${m.name}`,
-      `Размер: ${s.label} см`,
-      `Оттенок: ${f.name}`,
-      `Опции: ${chosenOpts.length ? chosenOpts.join(', ') : 'базовая комплектация'}`,
-      `Адрес доставки: ${state.deliveryLabel} (${state.deliveryPrice ? fmt(state.deliveryPrice) + ' ₽' : 'бесплатно'})`,
-      `Ориентир итого: от ${fmt(total)} ₽`,
-    ];
+    let total = 0;
+    let displayLines = [];
+    let draftLines = [];
+
+    if (state.cart.length > 0) {
+      const bedsSum = state.cart.reduce((acc, it) => acc + it.price, 0);
+      total = bedsSum + state.deliveryPrice;
+      displayLines = [
+        ...state.cart.map((it, idx) => ({ label: `Кровать ${idx + 1}: ${it.shortName} ${it.sizeLabel}`, val: it.price })),
+        { label: `Доставка: ${state.deliveryLabel}`, val: state.deliveryPrice },
+      ];
+      document.getElementById('sumModelShort').textContent = `${state.cart.length} шт. в заказе`;
+
+      draftLines = [
+        `Здравствуйте! Хочу заказать ${state.cart.length} детские кровати:`,
+        ...state.cart.map((it, idx) => `${idx + 1}) ${it.modelName}, ${it.sizeLabel} см, ${it.finishName}${it.optsLabels.length ? ' (' + it.optsLabels.join(', ') + ')' : ''} = ${fmt(it.price)} ₽`),
+        `Адрес доставки: ${state.deliveryLabel} (${state.deliveryPrice ? fmt(state.deliveryPrice) + ' ₽' : 'бесплатно'})`,
+        `Ориентир итого: от ${fmt(total)} ₽`,
+      ];
+    } else {
+      total = curBed.price + state.deliveryPrice;
+      displayLines = [
+        ...curBed.lines,
+        { label: `Доставка: ${state.deliveryLabel}`, val: state.deliveryPrice },
+      ];
+      document.getElementById('sumModelShort').textContent = `${m.short} ${s.label}`;
+
+      draftLines = [
+        'Здравствуйте! Хочу уточнить заказ детской кровати:',
+        `Модель: ${m.name}`,
+        `Размер: ${s.label} см`,
+        `Оттенок: ${f.name}`,
+        `Опции: ${curBed.optsLabels.length ? curBed.optsLabels.join(', ') : 'базовая комплектация'}`,
+        `Адрес доставки: ${state.deliveryLabel} (${state.deliveryPrice ? fmt(state.deliveryPrice) + ' ₽' : 'бесплатно'})`,
+        `Ориентир итого: от ${fmt(total)} ₽`,
+      ];
+    }
+
     if (state.note.trim()) draftLines.push(`Пожелания: ${state.note.trim()}`);
     state.lastDraftText = draftLines.join('\n');
+
+    document.getElementById('sumTotal').textContent = fmt(total);
+    document.getElementById('sumMonthly').textContent = `${fmt(total / 6)} ₽/мес`;
+    document.getElementById('sumLines').innerHTML = displayLines.map((l) => `<li><span>${l.label}</span><b>${l.val ? fmt(l.val) + ' ₽' : '0 ₽'}</b></li>`).join('');
 
     const tgUrl = `https://t.me/site7770?text=${encodeURIComponent(state.lastDraftText)}`;
     document.getElementById('btnSendTelegram').href = tgUrl;
     document.getElementById('btnFooterTg').href = tgUrl;
   }
+
+  // Multi-bed cart buttons
+  document.getElementById('btnAddToCart')?.addEventListener('click', () => {
+    const curBed = computeCurrentBed();
+    state.cart.push(curBed);
+    syncUI();
+    showToast(`Добавлено в заказ (${state.cart.length} шт.) · Можно выбрать ещё кровать`);
+  });
+
+  document.getElementById('btnClearCart')?.addEventListener('click', () => {
+    state.cart = [];
+    syncUI();
+    showToast('Список кроватей очищен');
+  });
 
   function toggleDrawers() {
     if (state.model !== 'house') return;
@@ -439,11 +542,7 @@
 
   function renderAddressSuggestions(items) {
     if (!addrDropdown) return;
-    if (!items.length) {
-      addrDropdown.hidden = true;
-      addrDropdown.innerHTML = '';
-      return;
-    }
+    if (!items.length) { addrDropdown.hidden = true; addrDropdown.innerHTML = ''; return; }
     addrDropdown.innerHTML = items.map((it, idx) => {
       const calc = calcDeliveryByCoords(it.lat, it.lon);
       const priceTxt = calc.price ? `${fmt(calc.price)} ₽` : '0 ₽';
@@ -500,10 +599,7 @@
 
   cityInput?.addEventListener('input', (e) => {
     const q = e.target.value.trim();
-    if (q.length < 2) {
-      if (addrDropdown) addrDropdown.hidden = true;
-      return;
-    }
+    if (q.length < 2) { if (addrDropdown) addrDropdown.hidden = true; return; }
     const ql = q.toLowerCase();
     const localHits = LOCAL_ADDRESS_PRESETS.filter((p) => p.title.toLowerCase().includes(ql) || p.sub.toLowerCase().includes(ql)).slice(0, 5);
     if (localHits.length) renderAddressSuggestions(localHits);
@@ -518,9 +614,7 @@
   });
 
   document.addEventListener('click', (e) => {
-    if (addrDropdown && !addrDropdown.hidden && !e.target.closest('.address-autocomplete')) {
-      addrDropdown.hidden = true;
-    }
+    if (addrDropdown && !addrDropdown.hidden && !e.target.closest('.address-autocomplete')) addrDropdown.hidden = true;
   });
 
   function selectCity(key) {
@@ -564,7 +658,6 @@
     });
   });
 
-  // === COLOR DRUM ===
   function switchFinish(nextFinish) {
     state.finish = nextFinish;
     if (state.photoState !== 'open_drawers') state.photoState = 'default';
@@ -591,10 +684,7 @@
     });
   });
   document.querySelectorAll('#calcSizePills .size-btn').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      state.size = btn.dataset.size;
-      syncUI();
-    });
+    btn.addEventListener('click', () => { state.size = btn.dataset.size; syncUI(); });
   });
   document.querySelectorAll('#stateViewBar .state-pill').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -636,16 +726,9 @@
     showToast('Дополнительные опции сброшены');
   });
 
-  document.getElementById('clientNote')?.addEventListener('input', (e) => {
-    state.note = e.target.value;
-    syncUI();
-  });
-  document.getElementById('btnCopyDraft')?.addEventListener('click', () => {
-    copyText(state.lastDraftText, 'Смета скопирована в буфер');
-  });
-  document.getElementById('btnSendTelegram')?.addEventListener('click', () => {
-    copyText(state.lastDraftText, 'Расчёт скопирован · Открываем @site7770');
-  });
+  document.getElementById('clientNote')?.addEventListener('input', (e) => { state.note = e.target.value; syncUI(); });
+  document.getElementById('btnCopyDraft')?.addEventListener('click', () => copyText(state.lastDraftText, 'Смета скопирована в буфер'));
+  document.getElementById('btnSendTelegram')?.addEventListener('click', () => copyText(state.lastDraftText, 'Заказ скопирован · Открываем @site7770'));
 
   // === BEFORE / AFTER ===
   const baRange = document.getElementById('baRange');
@@ -714,9 +797,7 @@
         if (isOpen) {
           g.set(labels, { yPercent: 120, rotate: 4 });
           const tl = g.timeline();
-          preLayers.forEach((layer, idx) => {
-            tl.to(layer, { xPercent: 0, duration: 0.55, ease: 'power4.out' }, idx * 0.07);
-          });
+          preLayers.forEach((layer, idx) => tl.to(layer, { xPercent: 0, duration: 0.55, ease: 'power4.out' }, idx * 0.07));
           tl.to(panel, { xPercent: 0, duration: 0.72, ease: 'power4.out' }, 0.16);
           tl.to(labels, { yPercent: 0, rotate: 0, duration: 0.85, ease: 'power4.out', stagger: 0.07 }, 0.26);
           g.to(textInner, { yPercent: -50, duration: 0.45, ease: 'power4.out' });
@@ -740,20 +821,20 @@
     window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && isOpen) setOpen(false); });
   }
 
-  // === GSAP MASONRY GALLERY (CINEMATIC REPLAY ON EVERY SCROLL INTO VIEW!) ===
+  // === GSAP MASONRY GALLERY (2 COLS EVEN ON MOBILE + REPLAY ON EVERY SCROLL) ===
   function initMasonryGallery() {
     const container = document.getElementById('masonryGallery');
     if (!container) return;
 
     const ITEMS = [
-      { id: 'm1', img: PHOTOS.house.sage, hRatio: 0.72, title: 'Домик «Сканди» · Шалфей', sub: 'Настроить в конфигураторе', model: 'house', finish: 'sage', open: false },
-      { id: 'm2', img: PHOTOS.bunk.oak, hRatio: 0.92, title: 'Двухъярусная «Лофт» · Дуб', sub: 'Для двоих детей', model: 'bunk', finish: 'oak', open: false },
+      { id: 'm1', img: PHOTOS.house.sage, hRatio: 0.72, title: 'Домик «Сканди» · Шалфей', sub: 'В конфигуратор', model: 'house', finish: 'sage', open: false },
+      { id: 'm2', img: PHOTOS.bunk.oak, hRatio: 0.92, title: 'Два яруса «Лофт» · Дуб', sub: 'Для двоих детей', model: 'bunk', finish: 'oak', open: false },
       { id: 'm3', img: PHOTOS.house.open.milk, hRatio: 0.68, title: 'Домик «Сканди» · Молоко', sub: 'Открытые ящики', model: 'house', finish: 'milk', open: true },
-      { id: 'm4', img: PHOTOS.classic.graphite, hRatio: 0.85, title: 'Классика «Нордик» · Графит', sub: 'Матовая эмаль EN 71-3', model: 'classic', finish: 'graphite', open: false },
-      { id: 'm5', img: PHOTOS.bunk.sage, hRatio: 0.76, title: 'Двухъярусная «Лофт» · Шалфей', sub: 'Усиленный массив', model: 'bunk', finish: 'sage', open: false },
-      { id: 'm6', img: PHOTOS.house.open.oak, hRatio: 0.82, title: 'Домик «Сканди» · Тёплый дуб', sub: 'Ящики на мягких колёсах', model: 'house', finish: 'oak', open: true },
-      { id: 'm7', img: PHOTOS.classic.beech, hRatio: 0.70, title: 'Классика «Нордик» · Бук', sub: 'Натуральный массив', model: 'classic', finish: 'beech', open: false },
-      { id: 'm8', img: PHOTOS.bunk.milk, hRatio: 0.80, title: 'Двухъярусная «Лофт» · Молоко', sub: 'Сканди-интерьер', model: 'bunk', finish: 'milk', open: false },
+      { id: 'm4', img: PHOTOS.classic.graphite, hRatio: 0.85, title: 'Классика «Нордик» · Графит', sub: 'Матовая эмаль', model: 'classic', finish: 'graphite', open: false },
+      { id: 'm5', img: PHOTOS.bunk.sage, hRatio: 0.76, title: 'Два яруса «Лофт» · Шалфей', sub: 'Массив бука', model: 'bunk', finish: 'sage', open: false },
+      { id: 'm6', img: PHOTOS.house.open.oak, hRatio: 0.82, title: 'Домик «Сканди» · Дуб', sub: 'Ящики на колёсах', model: 'house', finish: 'oak', open: true },
+      { id: 'm7', img: PHOTOS.classic.beech, hRatio: 0.70, title: 'Классика «Нордик» · Бук', sub: 'Натуральный бук', model: 'classic', finish: 'beech', open: false },
+      { id: 'm8', img: PHOTOS.bunk.milk, hRatio: 0.80, title: 'Два яруса «Лофт» · Молоко', sub: 'Сканди-интерьер', model: 'bunk', finish: 'milk', open: false },
     ];
 
     container.innerHTML = ITEMS.map((it) => `
@@ -773,8 +854,8 @@
     function computeCoords() {
       const w = container.clientWidth;
       if (!w) return;
-      const cols = w >= 1200 ? 4 : w >= 780 ? 3 : w >= 480 ? 2 : 1;
-      const gap = 18;
+      const cols = w >= 1200 ? 4 : w >= 780 ? 3 : 2;
+      const gap = w < 520 ? 10 : 18;
       const colW = (w - gap * (cols - 1)) / cols;
       const heights = new Array(cols).fill(0);
       coords = ITEMS.map((it) => {
@@ -854,7 +935,6 @@
     });
     ro.observe(container);
 
-    // Replay animation EVERY time user scrolls to #gallery!
     const io = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
         if (entry.isIntersecting && !isCurrentlyVisible) {

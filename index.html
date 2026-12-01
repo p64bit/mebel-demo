@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Детские кровати на заказ из массива бука · Фото-конфигуратор</title>
-  <meta name="description" content="Детские кровати из массива бука и дуба на заказ с точностью до сантиметра. Живой фото-конфигуратор, расчёт доставки до точного адреса на Яндекс.Картах и заявка в Telegram @site7770.">
+  <meta name="description" content="Детские кровати из массива бука и дуба на заказ с точностью до сантиметра. Живой фото-конфигуратор, заказ нескольких кроватей, расчёт доставки на Яндекс.Картах и заявка в Telegram @site7770.">
   <meta property="og:title" content="Детские кровати на заказ из массива бука · Фото-конфигуратор">
   <meta property="og:description" content="Реальные фото всех цветов и комплектаций, точный расчёт доставки до адреса на Яндекс.Картах и калькулятор заявки в Telegram @site7770.">
   <meta property="og:type" content="website">
@@ -13,28 +13,28 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,600&family=JetBrains+Mono:wght@500;600&family=Jura:wght@400;500;600;700&family=League+Spartan:wght@500;600;700;800;900&family=Tektur:wght@500;600;700&display=swap" rel="stylesheet">
   <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
-  <link rel="stylesheet" href="./styles.css?v=10">
+  <link rel="stylesheet" href="./styles.css?v=11">
 </head>
 <body>
   <div class="grain-overlay" aria-hidden="true"></div>
   <div class="custom-cursor" id="customCursor" aria-hidden="true"></div>
   <div class="scroll-bar" id="scrollBar" aria-hidden="true"></div>
 
-  <!-- TOP PROMO STRIP -->
+  <!-- SLIM SINGLE-ROW PROMO STRIP (COMPACT ON MOBILE) -->
   <div class="top-strip">
     <div class="wide-wrap top-strip-row">
-      <span>Изготовление с точностью до 1 см</span>
-      <span class="strip-sep">·</span>
-      <span>Доставка по Москве (МКАД) бесплатно</span>
-      <span class="strip-sep">·</span>
+      <span class="strip-hide-mob">Изготовление с точностью до 1 см</span>
+      <span class="strip-sep strip-hide-mob">·</span>
+      <span class="strip-hide-mob">Доставка по Москве (МКАД) бесплатно</span>
+      <span class="strip-sep strip-hide-mob">·</span>
       <a href="tel:+74950184277" class="strip-phone">+7 (495) 018-42-77</a>
       <span class="strip-sep">·</span>
-      <a href="https://t.me/site7770" target="_blank" rel="noopener noreferrer" class="strip-link">Telegram @site7770</a>
+      <a href="https://t.me/site7770" target="_blank" rel="noopener noreferrer" class="strip-link">@site7770</a>
     </div>
   </div>
 
-  <!-- GLASSMORPHISM HEADER + STAGGERED MENU TRIGGER -->
-  <header class="site-header">
+  <!-- ALWAYS-ACCESSIBLE STICKY GLASSMORPHISM HEADER -->
+  <header class="site-header" id="siteHeader">
     <div class="wide-wrap header-row">
       <a href="#top" class="brand">
         <span class="brand-mark" aria-hidden="true">
@@ -54,6 +54,10 @@
 
       <div class="header-actions">
         <a href="tel:+74950184277" class="header-phone">+7 (495) 018-42-77</a>
+        <a href="#sumCard" class="header-cart-pill" id="headerCartBtn" hidden>
+          <span>Заказ</span>
+          <b class="mono" id="headerCartCount">0</b>
+        </a>
         <a href="https://t.me/site7770" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">@site7770</a>
         <a href="#calc" class="btn btn-dark btn-sm">Собрать кровать</a>
         <button type="button" class="sm-toggle-btn" id="smToggleBtn" aria-expanded="false" aria-controls="smPanel">
@@ -109,27 +113,27 @@
   <main id="top">
     <!-- FULL-BLEED HERO -->
     <section class="hero-full">
-      <img src="./assets/img/hero_tylko.webp?v=10" alt="Светлая скандинавская детская комната с кроватью-домиком из массива бука" class="hero-bg-img" width="1376" height="768">
+      <img src="./assets/img/hero_tylko.webp?v=11" alt="Светлая скандинавская детская комната с кроватью-домиком из массива бука" class="hero-bg-img" width="1376" height="768">
       <div class="hero-scrim" aria-hidden="true"></div>
       <div class="wide-wrap hero-content-wrap">
         <div class="hero-card-copy">
           <p class="hero-eyebrow">Сделано на заказ · Массив бука и дуба</p>
           <h1 class="hero-title">Детские кровати, которые <span class="serif-accent">идеально</span> вписываются в комнату</h1>
-          <p class="hero-lead">Выберите модель, оттенок и откройте ящики прямо на реальных фото. Посчитаем кровать и доставку до вашего точного адреса на Яндекс.Картах за минуту.</p>
+          <p class="hero-lead">Выберите модель, оттенок и откройте ящики прямо на реальных фото. Можно собрать одну или сразу несколько кроватей и посчитать доставку до вашего адреса.</p>
           <div class="hero-actions">
-            <a href="#calc" class="btn btn-accent btn-lg">Собрать свою кровать</a>
+            <a href="#calc" class="btn btn-accent btn-lg">Собрать кровать</a>
             <a href="https://t.me/site7770" target="_blank" rel="noopener noreferrer" class="btn btn-light btn-lg">Написать в @site7770</a>
           </div>
           <div class="hero-pillars">
-            <span><strong>10–14 дней</strong> срок изготовления</span>
-            <span><strong>EN 71-3</strong> лак для игрушек</span>
-            <span><strong>0 ₽</strong> доставка внутри МКАД</span>
+            <span><strong>10–14 дней</strong> изготовление</span>
+            <span><strong>EN 71-3</strong> эко-лак</span>
+            <span><strong>0 ₽</strong> по МКАД</span>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- SEAMLESS INFINITE MARQUEE (ZERO GAPS ON ANY SCREEN WIDTH) -->
+    <!-- SEAMLESS INFINITE MARQUEE -->
     <div class="marquee-band" aria-hidden="true">
       <div class="marquee-track">
         <div class="marquee-group">
@@ -171,15 +175,15 @@
             <p class="eyebrow">Коллекция на заказ</p>
             <h2 class="sec-title">Кровати, которые растут вместе с ребёнком</h2>
           </div>
-          <p class="sec-lead">Нажмите на любой цвет прямо на карточке: комната и ракурс остаются на месте, меняется только оттенок кровати.</p>
+          <p class="sec-lead">Нажмите на любой цвет прямо на карточке: меняется только оттенок кровати.</p>
         </div>
 
         <div class="tylko-grid" id="catalogGrid">
           <!-- Card 1: House -->
           <article class="tylko-card" data-card-model="house">
             <div class="tylko-card-media">
-              <img src="./assets/img/scenes/house_beech.webp?v=10" alt="Кровать-домик Сканди" class="card-photo" width="1376" height="768">
-              <span class="tylko-tag">Хит продаж · От 2 до 10 лет</span>
+              <img src="./assets/img/scenes/house_beech.webp?v=11" alt="Кровать-домик Сканди" class="card-photo" width="1376" height="768">
+              <span class="tylko-tag">Хит · 2–10 лет</span>
             </div>
             <div class="tylko-card-body">
               <div class="tylko-swatches" role="group" aria-label="Оттенки модели Домик">
@@ -191,19 +195,19 @@
                 <span class="c-count">5 цветов</span>
               </div>
               <div class="tylko-card-meta">
-                <h3>Кровать-домик «Сканди»</h3>
+                <h3>Домик «Сканди»</h3>
                 <span class="mono tylko-price">от 24 900 ₽</span>
               </div>
-              <p class="tylko-desc">Низкий вход, крыша-каркас для гирлянды или балдахина, два глубоких ящика и съёмный бортик.</p>
-              <button type="button" class="btn btn-outline btn-full card-go-calc" data-go-model="house">Настроить в конфигураторе</button>
+              <p class="tylko-desc">Низкий вход, крыша-каркас, два глубоких ящика и съёмный бортик.</p>
+              <button type="button" class="btn btn-outline btn-full card-go-calc" data-go-model="house">Настроить</button>
             </div>
           </article>
 
           <!-- Card 2: Classic -->
           <article class="tylko-card" data-card-model="classic">
             <div class="tylko-card-media">
-              <img src="./assets/img/scenes/classic_milk.webp?v=10" alt="Классика Нордик" class="card-photo" width="1376" height="768" loading="lazy">
-              <span class="tylko-tag">От 3 до 15 лет</span>
+              <img src="./assets/img/scenes/classic_milk.webp?v=11" alt="Классика Нордик" class="card-photo" width="1376" height="768" loading="lazy">
+              <span class="tylko-tag">3–15 лет</span>
             </div>
             <div class="tylko-card-body">
               <div class="tylko-swatches" role="group" aria-label="Оттенки модели Классика">
@@ -218,16 +222,16 @@
                 <h3>Классика «Нордик»</h3>
                 <span class="mono tylko-price">от 19 900 ₽</span>
               </div>
-              <p class="tylko-desc">Лаконичная сканди-форма с мягким скруглённым изголовьем. Бортик снимается без следов, когда ребёнок подрастёт.</p>
-              <button type="button" class="btn btn-outline btn-full card-go-calc" data-go-model="classic">Настроить в конфигураторе</button>
+              <p class="tylko-desc">Сканди-форма со скруглённым изголовьем и съёмным бортиком.</p>
+              <button type="button" class="btn btn-outline btn-full card-go-calc" data-go-model="classic">Настроить</button>
             </div>
           </article>
 
           <!-- Card 3: Bunk -->
           <article class="tylko-card" data-card-model="bunk">
             <div class="tylko-card-media">
-              <img src="./assets/img/scenes/bunk_oak.webp?v=10" alt="Двухъярусная кровать Лофт" class="card-photo" width="1376" height="768" loading="lazy">
-              <span class="tylko-tag">Для двоих детей</span>
+              <img src="./assets/img/scenes/bunk_oak.webp?v=11" alt="Двухъярусная кровать Лофт" class="card-photo" width="1376" height="768" loading="lazy">
+              <span class="tylko-tag">Для двоих</span>
             </div>
             <div class="tylko-card-body">
               <div class="tylko-swatches" role="group" aria-label="Оттенки модели Два яруса">
@@ -239,18 +243,18 @@
                 <span class="c-count">5 цветов</span>
               </div>
               <div class="tylko-card-meta">
-                <h3>Двухъярусная «Лофт»</h3>
+                <h3>Два яруса «Лофт»</h3>
                 <span class="mono tylko-price">от 36 900 ₽</span>
               </div>
-              <p class="tylko-desc">Усиленный брус из массива, плоские ступени лестницы, высокий защитный борт второго этажа и два ящика.</p>
-              <button type="button" class="btn btn-outline btn-full card-go-calc" data-go-model="bunk">Настроить в конфигураторе</button>
+              <p class="tylko-desc">Усиленный брус, плоские ступени лестницы, высокий борт и два ящика.</p>
+              <button type="button" class="btn btn-outline btn-full card-go-calc" data-go-model="bunk">Настроить</button>
             </div>
           </article>
         </div>
       </div>
     </section>
 
-    <!-- BALANCED 2-COLUMN WIDESCREEN STUDIO -->
+    <!-- BALANCED 2-COLUMN WIDESCREEN STUDIO (COMPACT 2-COL ON MOBILE!) -->
     <section class="sec sec-warm reveal-sec" id="calc">
       <div class="wide-wrap">
         <div class="sec-head-split">
@@ -258,16 +262,16 @@
             <p class="eyebrow">Конфигуратор и расчёт доставки</p>
             <h2 class="sec-title">Меняйте цвет и комплектацию, сразу видя результат</h2>
           </div>
-          <p class="sec-lead">Нажмите прямо на ящики на фото, чтобы открыть или закрыть их на любом цвете, и введите свой точный адрес для расчёта доставки на Яндекс.Картах.</p>
+          <p class="sec-lead">Нажмите прямо на ящики на фото, соберите одну или несколько кроватей в заказ и проверьте доставку до вашего адреса.</p>
         </div>
 
         <div class="studio-3col">
-          <!-- LEFT COL: PHOTO STUDIO + DRAWER HOTSPOT + COLOR DRUM + YANDEX MAPS ADDRESS AUTOCOMPLETE -->
+          <!-- LEFT COL: PHOTO STUDIO + DRAWER HOTSPOT + COLOR DRUM + YANDEX MAPS -->
           <div class="studio-col-visual">
             <div class="photo-studio-card">
               <div class="photo-studio-viewport">
-                <img src="./assets/img/scenes/house_beech.webp?v=10" alt="Выбранная детская кровать" id="liveBedPhoto" class="live-bed-img" width="1376" height="768">
-                <video id="drawersVideo" class="live-bed-video" muted playsinline preload="auto" src="./assets/img/scenes/drawers_open_beech.mp4?v=10"></video>
+                <img src="./assets/img/scenes/house_beech.webp?v=11" alt="Выбранная детская кровать" id="liveBedPhoto" class="live-bed-img" width="1376" height="768">
+                <video id="drawersVideo" class="live-bed-video" muted playsinline preload="auto" src="./assets/img/scenes/drawers_open_beech.mp4?v=11"></video>
                 <button type="button" class="drawer-hotspot" id="drawerHotspot" aria-label="Нажмите на ящики, чтобы открыть или закрыть">
                   <span class="drawer-hotspot-tip" id="drawerHotspotTip">Нажмите на ящики, чтобы открыть</span>
                 </button>
@@ -277,7 +281,6 @@
                 </div>
               </div>
 
-              <!-- HIDDEN AUTOMATICALLY ON CLASSIC & BUNK -->
               <div class="studio-state-bar" id="studioStateBar">
                 <div class="studio-state-group" id="stateViewBar" role="group" aria-label="Состояние кровати в сцене">
                   <button type="button" class="state-pill is-active" data-photo-state="default">Ящики закрыты</button>
@@ -304,47 +307,47 @@
                   <button type="button" class="drum-item" data-finish="oak">
                     <span class="fin-swatch" style="background:#a77647"></span>
                     <strong>Дуб</strong>
-                    <span class="mono">+2 400 ₽</span>
+                    <span class="mono">+2 400</span>
                   </button>
                   <button type="button" class="drum-item" data-finish="milk">
                     <span class="fin-swatch" style="background:#f3ede3;border:1px solid #cbd5e1"></span>
                     <strong>Молоко</strong>
-                    <span class="mono">+1 900 ₽</span>
+                    <span class="mono">+1 900</span>
                   </button>
                   <button type="button" class="drum-item" data-finish="sage">
                     <span class="fin-swatch" style="background:#7f9987"></span>
                     <strong>Шалфей</strong>
-                    <span class="mono">+2 200 ₽</span>
+                    <span class="mono">+2 200</span>
                   </button>
                   <button type="button" class="drum-item" data-finish="graphite">
                     <span class="fin-swatch" style="background:#3d4147"></span>
                     <strong>Графит</strong>
-                    <span class="mono">+2 200 ₽</span>
+                    <span class="mono">+2 200</span>
                   </button>
                 </div>
               </div>
             </div>
 
-            <!-- YANDEX MAPS + EXACT ADDRESS AUTOCOMPLETE & DISTANCE CALCULATOR -->
+            <!-- YANDEX MAPS + EXACT ADDRESS AUTOCOMPLETE -->
             <div class="calc-step delivery-card">
-              <p class="calc-k"><span>3</span>Доставка до адреса на Яндекс.Картах <small id="deliveryBadge">Москва (МКАД) · Бесплатно</small></p>
+              <p class="calc-k"><span>3</span>Доставка на Яндекс.Картах <small id="deliveryBadge">Москва (МКАД) · Бесплатно</small></p>
 
               <div class="address-autocomplete">
                 <div class="delivery-input-row">
-                  <input type="text" id="cityInput" placeholder="Введите точный адрес: город, улица, дом..." autocomplete="off" maxlength="140" aria-autocomplete="list" aria-controls="addressDropdown">
+                  <input type="text" id="cityInput" placeholder="Точный адрес: город, улица, дом..." autocomplete="off" maxlength="140" aria-autocomplete="list" aria-controls="addressDropdown">
                   <span class="delivery-cost-pill mono" id="deliveryCostLabel">0 ₽</span>
                 </div>
                 <div class="address-dropdown" id="addressDropdown" role="listbox" hidden></div>
               </div>
 
               <div class="delivery-chips" id="deliveryChips">
-                <button type="button" class="city-chip is-active" data-city="moscow">Москва (МКАД) · 0 ₽</button>
-                <button type="button" class="city-chip" data-city="mo">МО до 50 км · 1 900 ₽</button>
+                <button type="button" class="city-chip is-active" data-city="moscow">Москва · 0 ₽</button>
+                <button type="button" class="city-chip" data-city="mo">МО · 1 900 ₽</button>
                 <button type="button" class="city-chip" data-city="spb">СПб · 3 200 ₽</button>
-                <button type="button" class="city-chip" data-city="kazan">Казань / НН · 3 400 ₽</button>
-                <button type="button" class="city-chip" data-city="south">Краснодар / Ростов · 4 200 ₽</button>
-                <button type="button" class="city-chip" data-city="ekb">Екатеринбург · 4 400 ₽</button>
-                <button type="button" class="city-chip" data-city="nsk">Новосибирск / РФ · 5 500 ₽</button>
+                <button type="button" class="city-chip" data-city="kazan">Казань · 3 400 ₽</button>
+                <button type="button" class="city-chip" data-city="south">Краснодар · 4 200 ₽</button>
+                <button type="button" class="city-chip" data-city="ekb">Екб · 4 400 ₽</button>
+                <button type="button" class="city-chip" data-city="nsk">РФ · 5 500 ₽</button>
               </div>
 
               <div class="yandex-map-wrap">
@@ -359,12 +362,12 @@
               </div>
 
               <div class="delivery-route-summary" id="deliveryRouteSummary">
-                <strong>Расчёт:</strong> <span id="deliveryHint">Своя курьерская доставка по Москве внутри МКАД: бесплатно. Введите улицу и дом выше для точного расчёта.</span>
+                <strong>Расчёт:</strong> <span id="deliveryHint">Своя курьерская доставка по Москве внутри МКАД: бесплатно.</span>
               </div>
             </div>
           </div>
 
-          <!-- RIGHT COL: MODEL + SIZE + OPTIONS + CLEAN SUMMARY CARD -->
+          <!-- RIGHT COL: MODEL + SIZE + OPTIONS + MULTI-BED ORDER SUMMARY -->
           <div class="studio-col-controls">
             <div class="calc-step">
               <p class="calc-k"><span>1</span>Модель и размер спального места</p>
@@ -401,7 +404,7 @@
                   <span class="opt-check" aria-hidden="true">✓</span>
                   <span class="opt-info">
                     <strong>2 выдвижных ящика</strong>
-                    <small>Мягкие колёса, не царапают пол</small>
+                    <small>Мягкие колёса</small>
                   </span>
                   <b class="opt-price mono">+5 400 ₽</b>
                 </label>
@@ -411,7 +414,7 @@
                   <span class="opt-check" aria-hidden="true">✓</span>
                   <span class="opt-info">
                     <strong>Съёмный бортик</strong>
-                    <small>Высота 32 см, слева или справа</small>
+                    <small>Высота 32 см</small>
                   </span>
                   <b class="opt-price mono">+2 900 ₽</b>
                 </label>
@@ -420,8 +423,8 @@
                   <input type="checkbox" id="optMattress">
                   <span class="opt-check" aria-hidden="true">✓</span>
                   <span class="opt-info">
-                    <strong>Ортопедический матрас</strong>
-                    <small>Кокос + латекс, съёмный чехол</small>
+                    <strong>Орто-матрас</strong>
+                    <small>Кокос + латекс</small>
                   </span>
                   <b class="opt-price mono">+11 900 ₽</b>
                 </label>
@@ -430,8 +433,8 @@
                   <input type="checkbox" id="optCustomSize">
                   <span class="opt-check" aria-hidden="true">✓</span>
                   <span class="opt-info">
-                    <strong>Размер под вашу нишу</strong>
-                    <small>Точная подгонка до 1 см</small>
+                    <strong>Под вашу нишу</strong>
+                    <small>Точность до 1 см</small>
                   </span>
                   <b class="opt-price mono">+2 500 ₽</b>
                 </label>
@@ -440,8 +443,8 @@
                   <input type="checkbox" id="optGarland">
                   <span class="opt-check" aria-hidden="true">✓</span>
                   <span class="opt-info">
-                    <strong>Гирлянда-ночник 5V</strong>
-                    <small>Тёплый безопасный свет</small>
+                    <strong>Гирлянда 5V</strong>
+                    <small>Тёплый свет</small>
                   </span>
                   <b class="opt-price mono">+1 600 ₽</b>
                 </label>
@@ -451,14 +454,23 @@
                   <span class="opt-check" aria-hidden="true">✓</span>
                   <span class="opt-info">
                     <strong>Сборка и подъём</strong>
-                    <small>Занос и монтаж за 30 минут</small>
+                    <small>За 30 минут</small>
                   </span>
                   <b class="opt-price mono">+3 500 ₽</b>
                 </label>
               </div>
             </div>
 
-            <aside class="sum-card" aria-labelledby="sumTitle">
+            <aside class="sum-card" id="sumCard" aria-labelledby="sumTitle">
+              <!-- MULTI-BED CART SECTION (VISIBLE WHEN >= 1 BED ADDED) -->
+              <div class="cart-box" id="cartBox" hidden>
+                <div class="cart-box-head">
+                  <span>В вашем заказе: <strong id="cartCountTitle">0</strong></span>
+                  <button type="button" class="cart-clear-btn" id="btnClearCart">Очистить</button>
+                </div>
+                <ul class="cart-list" id="cartList"></ul>
+              </div>
+
               <p class="sum-k" id="sumTitle">Итого предварительно · <span id="sumModelShort">Домик 180×90</span></p>
               <p class="sum-val"><span>от</span> <b class="mono" id="sumTotal">33 200</b> <i>₽</i></p>
               <p class="sum-days">
@@ -467,7 +479,10 @@
 
               <ul class="sum-lines" id="sumLines"></ul>
 
-              <button type="button" class="sum-reset" id="btnResetOpts">Сбросить доп. опции</button>
+              <div class="sum-mini-actions">
+                <button type="button" class="btn-add-bed" id="btnAddToCart">+ Добавить эту кровать и выбрать ещё</button>
+                <button type="button" class="sum-reset" id="btnResetOpts">Сбросить опции</button>
+              </div>
 
               <label class="sum-input-label" for="clientNote">
                 Размеры ниши или пожелания <span>(необязательно)</span>
@@ -482,14 +497,14 @@
                   Скопировать смету
                 </button>
               </div>
-              <p class="sum-footnote">После нажатия откроется чат @site7770 с уже подставленной комплектацией и точным адресом доставки.</p>
+              <p class="sum-footnote">После нажатия откроется чат @site7770 с готовым списком кроватей и адресом доставки.</p>
             </aside>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- GSAP MASONRY GALLERY (REPLAYS ON EVERY SCROLL INTO VIEW + GRAYSCALE-TO-COLOR HOVER) -->
+    <!-- GSAP MASONRY GALLERY -->
     <section class="sec sec-white reveal-sec" id="gallery">
       <div class="wide-wrap">
         <div class="sec-head-split">
@@ -497,14 +512,14 @@
             <p class="eyebrow">Живой каталог · Masonry</p>
             <h2 class="sec-title">Реальные комплектации в интерьере</h2>
           </div>
-          <p class="sec-lead">Наведите курсор, чтобы увидеть живой оттенок, или нажмите на любую карточку, чтобы сразу открыть её в конфигураторе.</p>
+          <p class="sec-lead">Нажмите на любую карточку, чтобы сразу открыть её в конфигураторе.</p>
         </div>
 
         <div class="masonry-gallery" id="masonryGallery" aria-label="Галерея комплектаций кроватей"></div>
       </div>
     </section>
 
-    <!-- BEFORE / AFTER LIVED-IN KIDS ROOM -->
+    <!-- BEFORE / AFTER LIVED-IN KIDS ROOM (SHORT MOBILE LABELS — ZERO OVERLAP!) -->
     <section class="sec sec-warm reveal-sec" id="before-after">
       <div class="wide-wrap">
         <div class="sec-head-split">
@@ -512,16 +527,16 @@
             <p class="eyebrow">Живой интерьер · До и после</p>
             <h2 class="sec-title">Как меняется детская: от старого дивана к уютной комнате</h2>
           </div>
-          <p class="sec-lead">Потяните бегунок влево или вправо: та же самая комната до и после обновления с нашей кроватью-домиком.</p>
+          <p class="sec-lead">Потяните бегунок влево или вправо: та же самая комната до и после обновления.</p>
         </div>
 
         <div class="ba-stage">
-          <img src="./assets/img/scenes/ba_after.webp?v=10" alt="Уютная скандинавская детская после установки кровати" class="ba-img" width="1376" height="768" loading="lazy">
+          <img src="./assets/img/scenes/ba_after.webp?v=11" alt="Уютная скандинавская детская после установки кровати" class="ba-img" width="1376" height="768" loading="lazy">
           <div class="ba-before-clip" id="baBeforeClip" style="clip-path: inset(0 50% 0 0);">
-            <img src="./assets/img/scenes/ba_before.webp?v=10" alt="Комната до обновления детской" class="ba-img" width="1376" height="768" loading="lazy">
+            <img src="./assets/img/scenes/ba_before.webp?v=11" alt="Комната до обновления детской" class="ba-img" width="1376" height="768" loading="lazy">
           </div>
-          <span class="ba-tag ba-tag-left">ДО · Старый диван и коробки</span>
-          <span class="ba-tag ba-tag-right">ПОСЛЕ · Уютная детская с домиком</span>
+          <span class="ba-tag ba-tag-left">ДО<span class="ba-extra"> · Старый диван и коробки</span></span>
+          <span class="ba-tag ba-tag-right">ПОСЛЕ<span class="ba-extra"> · Уютная детская с домиком</span></span>
           <div class="ba-divider" id="baDivider" style="left:50%">
             <div class="ba-handle" aria-hidden="true">↔</div>
           </div>
@@ -533,12 +548,12 @@
     <!-- FULL-BLEED 50/50 CRAFT & SAFETY -->
     <section class="split-banner" id="craft">
       <div class="split-media">
-        <img src="./assets/img/craft_tylko.webp?v=10" alt="Крупный план скруглённой кромки массива бука R4" width="1376" height="768" loading="lazy">
+        <img src="./assets/img/craft_tylko.webp?v=11" alt="Крупный план скруглённой кромки массива бука R4" width="1376" height="768" loading="lazy">
       </div>
       <div class="split-body">
         <p class="eyebrow">Сделано на совесть · Безопасность</p>
         <h2 class="sec-title">6 инженерных деталей, за которые родители спокойны</h2>
-        <p class="sec-lead">Никакого ДСП и острых углов. Выберите любой узел, чтобы посмотреть наш стандарт качества.</p>
+        <p class="sec-lead">Никакого ДСП и острых углов. Выберите любой узел, чтобы посмотреть наш стандарт.</p>
 
         <div class="hs-pills" id="craftPills">
           <button type="button" class="hs-pill is-active" data-hs="0">1. Кромки R4</button>
@@ -572,21 +587,21 @@
         <div class="diary-grid">
           <article class="diary-card tilt-left">
             <p class="diary-text">«Сделали домик ровно 184 см под нашу нишу, встал миллиметр в миллиметр. Запаха краски не было вообще, дочка уснула в своей кровати в первый же вечер.»</p>
-            <div class="diary-sig"><span class="sig-line"></span><em>Анна, Москва · Домик «Сканди» Шалфей</em></div>
+            <div class="diary-sig"><span class="sig-line"></span><em>Анна, Москва · Домик Шалфей</em></div>
           </article>
           <article class="diary-card tilt-right">
             <p class="diary-text">«Брали двухъярусную в дубе для погодков. Ступени плоские, босиком удобно, а муж спокойно садится читать сказку рядом с сыном и ничего не скрипит.»</p>
-            <div class="diary-sig"><span class="sig-line"></span><em>Дмитрий, Санкт-Петербург · Лофт Дуб</em></div>
+            <div class="diary-sig"><span class="sig-line"></span><em>Дмитрий, СПб · Лофт Дуб</em></div>
           </article>
           <article class="diary-card tilt-left">
             <p class="diary-text">«Ящики на мягких колёсах спасли наш паркет и вместили весь лего. Отдельный плюс за фотоотчёт из мастерской перед отправкой в Казань.»</p>
-            <div class="diary-sig"><span class="sig-line"></span><em>Мария, Казань · Классика «Нордик» Молоко</em></div>
+            <div class="diary-sig"><span class="sig-line"></span><em>Мария, Казань · Нордик Молоко</em></div>
           </article>
         </div>
       </div>
     </section>
 
-    <!-- COMPACT COMBINED SECTION: 4 PROCESS STEPS (LEFT) + FAQ (RIGHT) -->
+    <!-- COMPACT COMBINED SECTION: 4 PROCESS STEPS (2x2 EVEN ON MOBILE!) + FAQ -->
     <section class="sec sec-warm reveal-sec" id="process-faq">
       <div class="wide-wrap">
         <div class="sec-head-split">
@@ -601,23 +616,23 @@
           <div class="steps-2x2">
             <div class="step-card">
               <span class="step-num mono">01</span>
-              <h3>Выбираете вид и адрес</h3>
-              <p>Подбираете модель, оттенок и точный адрес в конфигураторе. Сразу видите честный ориентир цены и доставки.</p>
+              <h3>Выбираете вид</h3>
+              <p>Подбираете модель, оттенок и точный адрес в конфигураторе.</p>
             </div>
             <div class="step-card">
               <span class="step-num mono">02</span>
-              <h3>Уточняем детали в @site7770</h3>
-              <p>Проверяем габариты ниши, сторону бортика или лестницы и фиксируем итоговую смету.</p>
+              <h3>Уточняем детали</h3>
+              <p>Проверяем нишу, сторону бортика и фиксируем смету в @site7770.</p>
             </div>
             <div class="step-card">
               <span class="step-num mono">03</span>
-              <h3>Столярное производство</h3>
-              <p>Делаем из сухого массива бука 8–10%, шлифуем вручную и покрываем эмалью EN 71-3 в 2 слоя.</p>
+              <h3>Производство</h3>
+              <p>Сухой массив бука 8–10%, ручная шлифовка и лак EN 71-3.</p>
             </div>
             <div class="step-card">
               <span class="step-num mono">04</span>
-              <h3>Фотоотчёт и доставка</h3>
-              <p>Присылаем фото готовой кровати перед отгрузкой. Сборка занимает 30 минут по инструкции.</p>
+              <h3>Фото и доставка</h3>
+              <p>Фотоотчёт перед отгрузкой, сборка за 30 минут по инструкции.</p>
             </div>
           </div>
 
@@ -648,7 +663,7 @@
       <div class="wide-wrap cta-full-row">
         <div>
           <h2>Нужна точная смета под вашу детскую?</h2>
-          <p>Отправьте собранную комплектацию в Telegram @site7770 или позвоните нам по номеру <a href="tel:+74950184277" class="cta-phone-link">+7 (495) 018-42-77</a>.</p>
+          <p>Отправьте собранный заказ в Telegram @site7770 или позвоните нам: <a href="tel:+74950184277" class="cta-phone-link">+7 (495) 018-42-77</a>.</p>
         </div>
         <div class="cta-full-actions">
           <a href="https://t.me/site7770" target="_blank" rel="noopener noreferrer" class="btn btn-accent btn-lg" id="btnFooterTg">Написать в @site7770</a>
@@ -674,6 +689,6 @@
 
   <div class="app-toast" id="appToast" role="status" aria-live="polite"></div>
 
-  <script src="./app.js?v=10"></script>
+  <script src="./app.js?v=11"></script>
 </body>
 </html>
